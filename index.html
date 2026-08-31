@@ -20,7 +20,7 @@
   --text:#eef2f7; --text2:#aeb9c8; --muted:#7d8899; --grid:#26303e;
   --t0:#c98500; --t1:#3987e5; --t0-soft:rgba(201,133,0,0.14); --t1-soft:rgba(57,135,229,0.14);
   --t1-fill:#2f74c9; --danger-fill:#c0392b;
-  --danger:#e66767; --good:#0ca30c; --red:#e66767; --black:#cfd6df;
+  --danger:#e66767; --good:#0ca30c; --win:#43c26d; --red:#e66767; --black:#cfd6df;
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important;
@@ -205,7 +205,12 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 .gc-line b { font-size:20px; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .gc-line span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .gc-line span:last-child { text-align:right; }
-.gc-line .win { color:var(--text); font-weight:700; }
+.gc-line .win { color:var(--win); font-weight:700; }
+.gcard { position:relative; }
+.gcard.w0::before, .gcard.w1::before { content:''; position:absolute; top:12px; bottom:12px; width:4px; border-radius:2px; background:var(--win); }
+.gcard.w0::before { left:5px; }
+.gcard.w1::before { right:5px; }
+.tr { font-size:12px; }
 .tabs { display:flex; gap:8px; margin:4px 0 16px; }
 .tab { flex:1; min-height:46px; border-radius:12px; background:var(--surface); border:1px solid var(--border); font-weight:600; font-size:15px; color:var(--text2); }
 .tab.sel { background:var(--surface2); color:var(--text); border-color:var(--text2); }
@@ -421,7 +426,7 @@ button.mu-row:active { background:var(--surface2); }
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.14.1';
 const UK = {
  "нажмите на карточку — откроется страница игрока, где каждая цифра нажимается и показывает свои раздачи.": "натисніть на картку — відкриється сторінка гравця, де кожна цифра натискається і показує свої роздачі.",
  "каждая строка и каждая пилюля нажимаются — откроются именно эти раздачи, сгруппированные по партиям.": "кожен рядок і кожна пігулка натискаються — відкриються саме ці роздачі, згруповані за партіями.",
@@ -1296,7 +1301,7 @@ function recentHtml() {
     const t = gameTotals(g);
     return `<button class="rec-row" data-action="nav" data-to="game-view/${g.id}">
       <span class="rec-date">${fmtDT(g.finishedAt)}</span>
-      <span class="rec-teams">${esc(teamNames(g, g.winnerTeam))}</span>
+      <span class="rec-teams"><span class="tr">🏆</span> ${esc(teamNames(g, g.winnerTeam))}</span>
       <span class="rec-score"><span style="color:var(--t0)">${t[0]}</span> : <span style="color:var(--t1)">${t[1]}</span></span>
     </button>`;
   }).join('');
@@ -1451,9 +1456,10 @@ function renderGame() {
 
 function gameCardHtml(g) {
   const t = gameTotals(g);
-  return `<button class="gcard" data-action="nav" data-to="game-view/${g.id}">
+  const w = g.winnerTeam;
+  return `<button class="gcard ${w === 0 ? 'w0' : w === 1 ? 'w1' : ''}" data-action="nav" data-to="game-view/${g.id}">
     <div class="gc-date">${fmtDT(g.finishedAt)} · до ${g.target} · раундов: ${g.rounds.length}</div>
-    <div class="gc-line"><span class="${g.winnerTeam === 0 ? 'win' : ''}"><span class="dot d0"></span>${esc(teamNames(g, 0))}</span><b>${t[0]} : ${t[1]}</b><span class="${g.winnerTeam === 1 ? 'win' : ''}">${esc(teamNames(g, 1))}<span class="dot d1" style="margin:0 0 0 6px"></span></span></div>
+    <div class="gc-line"><span class="${w === 0 ? 'win' : ''}"><span class="dot d0"></span>${w === 0 ? '<span class="tr">🏆</span> ' : ''}${esc(teamNames(g, 0))}</span><b>${t[0]} : ${t[1]}</b><span class="${w === 1 ? 'win' : ''}">${w === 1 ? '<span class="tr">🏆</span> ' : ''}${esc(teamNames(g, 1))}<span class="dot d1" style="margin:0 0 0 6px"></span></span></div>
   </button>`;
 }
 function renderHistory() {
@@ -1968,7 +1974,7 @@ function renderFiltered(specStr) {
       return `<div class="fgrp">
         <button class="fg-head" data-action="nav" data-to="game-view/${gr.g.id}">
           <span class="fg-date">${fmtDT(gr.g.finishedAt)}</span>
-          <span class="fg-line"><span style="color:var(--t0)">${esc(teamNames(gr.g, 0))}</span><b>${t[0]} : ${t[1]}</b><span style="color:var(--t1)">${esc(teamNames(gr.g, 1))}</span></span>
+          <span class="fg-line"><span style="color:var(--t0)">${gr.g.winnerTeam === 0 ? '<span class="tr">🏆</span> ' : ''}${esc(teamNames(gr.g, 0))}</span><b>${t[0]} : ${t[1]}</b><span style="color:var(--t1)">${gr.g.winnerTeam === 1 ? '<span class="tr">🏆</span> ' : ''}${esc(teamNames(gr.g, 1))}</span></span>
           <span class="go">›</span>
         </button>
         ${gr.items.map(it => roundRowHtml(gr.g, it.row, it.idx)).join('')}
