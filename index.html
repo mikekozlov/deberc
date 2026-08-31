@@ -339,6 +339,8 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 .stack i { display:block; height:100%; }
 .k-first { background:var(--t1); } .k-left { background:var(--danger); }
 .k-own { background:var(--t0); } .k-foreign { background:#4fb477; }
+.k-second { background:#8b6cd9; }
+.grp-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin:12px 0 2px; }
 .kinds { display:flex; flex-direction:column; gap:2px; }
 .kind-row { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--text2); padding:5px 0; }
 .kind-row i { width:10px; height:10px; border-radius:3px; flex:0 0 auto; }
@@ -356,7 +358,7 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 .lg-sample { border:1px dashed var(--grid); border-radius:14px; padding:12px; background:var(--bg); margin:8px 0 4px; }
 .lg-sample .card, .lg-sample .pcard, .lg-sample .mu-row { margin:0; }
 .lg-sample .pcard { pointer-events:none; }
-.lg-sample .pc-top { align-items:flex-start; }
+.lg-sample .pc-top { flex-direction:column; align-items:flex-start; gap:2px; margin-bottom:6px; }
 .lg-sample .pc-name { white-space:normal; overflow:visible; font-size:15px; }
 .lg-sample .pc-meta { font-size:12px; }
 .lg-mark { display:flex; align-items:center; }
@@ -390,8 +392,22 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.13.0';
 const UK = {
+ "свои обязи": "свої обязі",
+ "чужие обязи": "чужі обязі",
+ "Чьи обязи": "Чиї обязі",
+ "2-й круг": "2-е коло",
+ "все спасовали на вскрытой масти, козырь выбран свободно": "усі спасували на відкритій масті, козир обрано вільно",
+ "все спасовали дважды — заказ остался на раздающем": "усі спасували двічі — замовлення залишилося на роздавачі",
+ "заказала пара раздающего": "замовила пара роздавача",
+ "заказала пара соперников": "замовила пара суперників",
+ "свои обязи — раздавала своя пара": "свої обязі — роздавала своя пара",
+ "чужие обязи — раздавала пара соперников": "чужі обязі — роздавала пара суперників",
+ "как заказ достался: по вскрытой масти на первом круге, свободным козырем на втором или вынужденно, когда все спасовали дважды. Три числа дают все заказы: 12 + 8 + 4 = 24.": "як замовлення дісталося: за відкритою масттю на першому колі, вільним козирем на другому або вимушено, коли всі спасували двічі. Три числа дають усі замовлення: 12 + 8 + 4 = 24.",
+ "сколько заказов этого вида.": "скільки замовлень цього виду.",
+ "успешность именно этого вида, а не всех заказов: 10 удачных из 12.": "успішність саме цього виду, а не всіх замовлень: 10 вдалих із 12.",
+ "чья пара раздавала в этой раздаче — это отдельный признак, он есть и на первом круге, и на втором. Свои обязи — заказала пара раздающего, чужие — пара соперников. Здесь тоже все заказы: 14 + 10 = 24.": "чия пара роздавала в цій роздачі — це окрема ознака, вона є і на першому колі, і на другому. Свої обязі — замовила пара роздавача, чужі — пара суперників. Тут теж усі замовлення: 14 + 10 = 24.",
  "Игрок — пример": "Гравець — приклад",
  "Партнёр": "Партнер",
  "сколько завершённых партий сыграно с этим игроком и в скольких из них победила его пара.": "скільки завершених партій зіграно з цим гравцем і в скількох із них перемогла його пара.",
@@ -401,9 +417,6 @@ const UK = {
  "сколько раз его пара получила лыжу и −100. Если лыж не было, этой части строки нет вовсе.": "скільки разів його пара отримала лижу і −100. Якщо лиж не було, цієї частини рядка немає взагалі.",
  "текущая серия побед подряд и лучшая серия за всё время.": "поточна серія перемог підряд і найкраща серія за весь час.",
  "сколько раз игрок сам заказывал козырь и в какой доле эти заказы удались: пара не ушла в батон и не получила лыжу. Здесь 18 из 24.": "скільки разів гравець сам замовляв козир і в якій частці ці замовлення вдалися: пара не пішла в батон і не отримала лижу. Тут 18 із 24.",
- "те же 24 заказа, разложенные по видам в пропорции — цвета совпадают со строками ниже.": "ті самі 24 замовлення, розкладені за видами в пропорції — кольори збігаються з рядками нижче.",
- "сколько заказов этого вида. Четыре числа в сумме дают общее число заказов: 12 + 6 + 2 + 4 = 24.": "скільки замовлень цього виду. Чотири числа в сумі дають загальну кількість замовлень: 12 + 6 + 2 + 4 = 24.",
- "успешность именно этого вида, а не всех заказов: 10 удачных из 12 на первом круге.": "успішність саме цього виду, а не всіх замовлень: 10 вдалих із 12 на першому колі.",
  "раздавал — сколько раз игрок раздавал карты по кругу, с его заказами это не связано. Батоны — только на своём заказе; батоны пары, когда заказывал партнёр, здесь не считаются.": "роздавав — скільки разів гравець роздавав карти по колу, із його замовленнями це не пов’язано. Батони — тільки на своєму замовленні; батони пари, коли замовляв партнер, тут не рахуються.",
  "сколько раз игрок объявлял каждую комбинацию: восемь терцев, два полтинника, один деберц и три беллы.": "скільки разів гравець оголошував кожну комбінацію: вісім терців, два полтинники, один деберц і три белли.",
  "сумма в очках: 8 × 20 + 2 × 50 + 1 × 100 + 3 × 20 = 420. Это объявлено, а не получено: в раздаче с батоном эти очки уходят соперникам, а без взяток не считаются вовсе.": "сума в очках: 8 × 20 + 2 × 50 + 1 × 100 + 3 × 20 = 420. Це оголошено, а не отримано: у роздачі з батоном ці очки йдуть суперникам, а без взяток не рахуються взагалі.",
@@ -429,16 +442,13 @@ const UK = {
  "Сколько очков объявлено. В раздаче с батоном они уходят соперникам": "Скільки очок оголошено. У роздачі з батоном вони йдуть суперникам",
  "данные на сервере новее приложения — обновите приложение": "дані на сервері новіші за застосунок — оновіть застосунок",
  ". Партия исчезнет из истории, статистика пересчитается.": ". Партія зникне з історії, статистика перерахується.",
- "взял на 2-м круге, когда раздавала пара соперников": "узяв на 2-му колі, коли роздавала пара суперників",
  "Статистика появится после первой завершённой игры": "Статистика з’явиться після першої завершеної гри",
  "нужна парольная фраза — введите её в Настройках": "потрібна парольна фраза — уведіть її в Налаштуваннях",
  "будет удалён, счёт и статистика пересчитаются.": "буде видалений, рахунок і статистика перерахуються.",
  "Игра будет удалена без сохранения результата.": "Гру буде видалено без збереження результату.",
  "Бэкап создан более новой версией приложения.": "Бекап створено новішою версією застосунку.",
- "взял на 2-м круге, когда раздавала своя пара": "узяв на 2-му колі, коли роздавала своя пара",
  "). Партия открыта заново — допишите раунды.": "). Партія відкрита заново — допишіть раунди.",
  ") будут заменены содержимым файла (игр:": ") буде замінено вмістом файлу (ігор:",
- "раздающего оставили — заказ вынужденный": "роздавача залишили — замовлення вимушене",
  "Завершённых партий с этим игроком нет": "Завершених партій з цим гравцем немає",
  ". Экспортируйте данные в Настройках.": ". Експортуйте дані в Налаштуваннях.",
  "После правки ни одна пара не набрала": "Після правки жодна пара не набрала",
@@ -490,14 +500,12 @@ const UK = {
  "Заменить серверными": "Замінити серверними",
  "Получено с сервера:": "Отримано з сервера:",
  "детализация есть по": "деталізація є по",
- "полез в чужие обязи": "поліз у чужі обязі",
  "Закрыть без записи": "Закрити без запису",
  "Идёт другая партия": "Іде інша партія",
  "Как достался заказ": "Як дісталося замовлення",
  "Кто заказал козырь": "Хто замовив козир",
  "Незавершённая игра": "Незавершена гра",
  "как достался заказ": "як дісталося замовлення",
- "полез в свои обязи": "поліз у свої обязі",
  "+ Добавить игрока": "+ Додати гравця",
  ". Завершить игру?": ". Завершити гру?",
  "Вся история · ещё": "Уся історія · ще",
@@ -721,11 +729,14 @@ const FREE_BATONS = 2;
 const SUITS = { s: '♠', c: '♣', h: '♥', d: '♦' };
 const SUIT_NAMES = { s: 'пики', c: 'трефы', h: 'черви', d: 'бубны' };
 const SUIT_CLS = { s: 'suit-black', c: 'suit-black', h: 'suit-red', d: 'suit-red' };
-const CALL_KINDS = [
+const CIRCLE_KINDS = [
   ['first', '1-й круг', 'заказал по вскрытой масти'],
-  ['left', 'Оставили', 'раздающего оставили — заказ вынужденный'],
-  ['own', 'Свои обязи', 'взял на 2-м круге, когда раздавала своя пара'],
-  ['foreign', 'Чужие обязи', 'взял на 2-м круге, когда раздавала пара соперников']
+  ['second', '2-й круг', 'все спасовали на вскрытой масти, козырь выбран свободно'],
+  ['left', 'Оставили', 'все спасовали дважды — заказ остался на раздающем']
+];
+const DUTY_KINDS = [
+  ['own', 'Свои обязи', 'заказала пара раздающего'],
+  ['foreign', 'Чужие обязи', 'заказала пара соперников']
 ];
 const MIGRATIONS = {
   1: d => {
@@ -965,10 +976,12 @@ function dealerForRound(g, idx) {
   return fi === -1 ? null : seats[(fi + idx) % 4];
 }
 const teamOf = (g, pid) => g.teams.findIndex(t => t.includes(pid));
-function callKind(g, round, idx) {
+function callCircle(round) {
   if (!round.callPhase) return null;
   if (round.forced) return 'left';
-  if (round.callPhase === 1) return 'first';
+  return round.callPhase === 1 ? 'first' : 'second';
+}
+function callDuty(g, round, idx) {
   const dealer = dealerForRound(g, idx);
   if (!dealer) return null;
   return teamOf(g, dealer) === teamOf(g, round.trumpTakerId) ? 'own' : 'foreign';
@@ -1068,11 +1081,11 @@ function runSelfTest() {
   ].forEach(([name, got, want]) => results.push({ case: name, pass: eq(got.totals, want), got: JSON.stringify(got.totals), want: JSON.stringify(want) }));
   const kg = { teams, firstDealerId: 'c', rounds: [] };
   [
-    ['заказ на 1-м круге', callKind(kg, rd('a', [100, 62], null, 1), 0), 'first'],
-    ['раздающего оставили', callKind(kg, rd('c', [100, 62], null, 2, true), 0), 'left'],
-    ['полез в свои обязи', callKind(kg, rd('d', [100, 62], null, 2), 0), 'own'],
-    ['полез в чужие обязи', callKind(kg, rd('a', [100, 62], null, 2), 0), 'foreign'],
-    ['круг не записан — без классификации', callKind(kg, rd('a', [100, 62], null, null), 0), null]
+    ['круг: 1-й', callCircle(rd('a', [100, 62], null, 1)), 'first'],
+    ['круг: 2-й', callCircle(rd('a', [100, 62], null, 2)), 'second'],
+    ['круг: оставили', callCircle(rd('c', [100, 62], null, 2, true)), 'left'],
+    ['обязи свои на 1-м круге', callDuty(kg, rd('d', [100, 62], null, 1), 0), 'own'],
+    ['обязи чужие на 1-м круге', callDuty(kg, rd('a', [100, 62], null, 1), 0), 'foreign']
   ].forEach(([name, got, want]) => results.push({ case: name, pass: got === want, got: String(got), want: String(want) }));
   const w = [
     ['победа одной пары', detectWinner([1015, 900], 1010), 0],
@@ -1312,13 +1325,16 @@ function roundDetailsHtml(g, rows, idx) {
   const bt = bseat ? bseat[0] : td[0].bella ? 0 : td[1].bella ? 1 : null;
   const bella = bt === null ? '—'
     : `${bseat ? esc(playerName(g.teams[bseat[0]][bseat[1]])) : pair(bt)} · 20${note(bt)}`;
-  const kind = callKind(g, r, idx);
+  const circle = callCircle(r);
+  const duty = callDuty(g, r, idx);
+  const kindText = [circle && CIRCLE_KINDS.find(k => k[0] === circle)[1],
+    duty && DUTY_KINDS.find(k => k[0] === duty)[1].toLowerCase()].filter(Boolean).join(' · ') || '—';
   const dealer = dealerForRound(g, idx);
   const mark = t => (row.baton === t ? ` <span class="bait-badge">БАТОН №${row.batonNo}${row.batonNo > FREE_BATONS ? ' · −100' : ''}</span>` : '')
     + (row.lyzha === t ? ' <span class="bait-badge">ЛЫЖА</span>' : '');
   return rd('Раздавал', dealer ? esc(playerName(dealer)) : '—')
     + rd('Заказал', `<span style="color:var(--t${row.takerTeam})">${esc(playerName(r.trumpTakerId))}</span> · ${suitHtml(r.trumpSuit)} ${SUIT_NAMES[r.trumpSuit]}`)
-    + rd('Как достался заказ', kind ? CALL_KINDS.find(k => k[0] === kind)[1] : '—')
+    + rd('Как достался заказ', kindText)
     + rd('Очки за взятки', two(r.trickPoints[0], r.trickPoints[1]))
     + rd('Комбинации', combos)
     + rd('Белла', bella)
@@ -1450,7 +1466,8 @@ function emptyPlayerStats() {
     games: 0, wins: 0, seq: [], hands: 0, deals: 0,
     calls: 0, callWins: 0, batons: 0, lyzhas: 0,
     suits: { s: 0, c: 0, h: 0, d: 0 },
-    kinds: { first: { n: 0, ok: 0 }, left: { n: 0, ok: 0 }, own: { n: 0, ok: 0 }, foreign: { n: 0, ok: 0 } },
+    circle: { first: { n: 0, ok: 0 }, second: { n: 0, ok: 0 }, left: { n: 0, ok: 0 } },
+    duty: { own: { n: 0, ok: 0 }, foreign: { n: 0, ok: 0 } },
     decl: { terz: 0, fifty: 0, deberc: 0, bella: 0 }, declPts: 0, declHands: 0,
     partners: {}
   };
@@ -1487,14 +1504,19 @@ function computeStats() {
         if (!callFailed(row)) ps.callWins++;
         if (row.baton !== null) ps.batons++;
         ps.suits[r.trumpSuit]++;
-        const kind = callKind(g, r, idx);
-        if (kind) {
-          ps.kinds[kind].n++;
-          if (!callFailed(row)) ps.kinds[kind].ok++;
+        const circle = callCircle(r);
+        if (circle) {
+          ps.circle[circle].n++;
+          if (!callFailed(row)) ps.circle[circle].ok++;
+        }
+        const duty = callDuty(g, r, idx);
+        if (duty) {
+          ps.duty[duty].n++;
+          if (!callFailed(row)) ps.duty[duty].ok++;
         }
       }
       if (row.lyzha !== null) g.teams[row.lyzha].forEach(pid => { if (P[pid]) P[pid].lyzhas++; });
-      if (callKind(g, r, idx)) phasedHands++;
+      if (callCircle(r)) phasedHands++;
       const dealer = dealerForRound(g, idx);
       if (dealer && P[dealer]) P[dealer].deals++;
       if (!r.declarers) return;
@@ -1516,7 +1538,17 @@ function computeStats() {
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const wrHtml = p => `<div class="wr"><div class="wr-bar"><i style="width:${p}%"></i></div><span>${p}%</span></div>`;
 const pairLabel = key => key.split('|').map(playerName).join(' + ');
-const KIND_CLS = { first: 'k-first', left: 'k-left', own: 'k-own', foreign: 'k-foreign' };
+const CIRCLE_CLS = { first: 'k-first', second: 'k-second', left: 'k-left' };
+const DUTY_CLS = { own: 'k-own', foreign: 'k-foreign' };
+function groupHtml(title, kinds, cls, data, marks) {
+  const rows = kinds.map(([k, label], i) => {
+    const x = data[k];
+    return `<div class="kind-row"><i class="${cls[k]}"></i><span>${label}</span><b>${marks && i === 0 ? marks[0] : ''}${x.n}</b>` +
+      `<span class="kind-ok">${marks && i === 0 ? marks[1] : ''}${x.n ? pct(x.ok, x.n) + '%' : '—'}</span></div>`;
+  }).join('');
+  const stack = stackHtml(kinds.map(([k, label]) => ({ v: data[k].n, cls: cls[k], title: label + ': ' + data[k].n })));
+  return `<div class="grp-title">${title}</div>${marks ? `<div class="lg-mark">${marks[2] || ''}${stack}</div>` : stack}<div class="kinds">${rows}</div>`;
+}
 function stackHtml(parts) {
   const sum = parts.reduce((a, p) => a + p.v, 0);
   if (!sum) return '';
@@ -1573,34 +1605,29 @@ function renderStats() {
       [6, 'текущая серия побед подряд и лучшая серия за всё время.']
     ]) + byWinrate.map(([pid, s]) => playerCardHtml(pid, s)).join('');
   } else if (statsTab === 'calls') {
-    const sKinds = { first: [12, 10], left: [6, 4], own: [2, 2], foreign: [4, 2] };
-    const sRows = CALL_KINDS.map(([k, label], i) => {
-      const [n, ok] = sKinds[k];
-      return `<div class="kind-row"><i class="${KIND_CLS[k]}"></i><span>${label}</span><b>${i === 0 ? cal(3) : ''}${n}</b><span class="kind-ok">${i === 0 ? cal(4) : ''}${pct(ok, n)}%</span></div>`;
-    }).join('');
+    const sCircle = { first: { n: 12, ok: 10 }, second: { n: 8, ok: 5 }, left: { n: 4, ok: 3 } };
+    const sDuty = { own: { n: 14, ok: 11 }, foreign: { n: 10, ok: 7 } };
     const sample = `<div class="card">
       <div class="pc-top"><span class="pc-name">${SAMPLE_NAME}</span><span class="pc-meta">${cal(1)}${nCalls(24)} · 75% успешных</span></div>
-      <div class="lg-mark">${cal(2)}${stackHtml(CALL_KINDS.map(([k, label]) => ({ v: sKinds[k][0], cls: KIND_CLS[k], title: label })))}</div>
-      <div class="kinds">${sRows}</div>
-      <div class="pc-sub">${cal(5)}раздавал 21 раз · батоны 6</div>
+      ${groupHtml('Как достался заказ', CIRCLE_KINDS, CIRCLE_CLS, sCircle, [cal(3), cal(4), cal(2)])}
+      ${groupHtml('Чьи обязи', DUTY_KINDS, DUTY_CLS, sDuty, ['', '', cal(5)])}
+      <div class="pc-sub">${cal(6)}раздавал 21 раз · батоны 6</div>
     </div>`;
     const callsLegend = legendBox(sample, [
       [1, 'сколько раз игрок сам заказывал козырь и в какой доле эти заказы удались: пара не ушла в батон и не получила лыжу. Здесь 18 из 24.'],
-      [2, 'те же 24 заказа, разложенные по видам в пропорции — цвета совпадают со строками ниже.'],
-      [3, 'сколько заказов этого вида. Четыре числа в сумме дают общее число заказов: 12 + 6 + 2 + 4 = 24.'],
-      [4, 'успешность именно этого вида, а не всех заказов: 10 удачных из 12 на первом круге.'],
-      [5, 'раздавал — сколько раз игрок раздавал карты по кругу, с его заказами это не связано. Батоны — только на своём заказе; батоны пары, когда заказывал партнёр, здесь не считаются.']
+      [2, 'как заказ достался: по вскрытой масти на первом круге, свободным козырем на втором или вынужденно, когда все спасовали дважды. Три числа дают все заказы: 12 + 8 + 4 = 24.'],
+      [3, 'сколько заказов этого вида.'],
+      [4, 'успешность именно этого вида, а не всех заказов: 10 удачных из 12.'],
+      [5, 'чья пара раздавала в этой раздаче — это отдельный признак, он есть и на первом круге, и на втором. Свои обязи — заказала пара раздающего, чужие — пара соперников. Здесь тоже все заказы: 14 + 10 = 24.'],
+      [6, 'раздавал — сколько раз игрок раздавал карты по кругу, с его заказами это не связано. Батоны — только на своём заказе; батоны пары, когда заказывал партнёр, здесь не считаются.']
     ]);
     const rows = Object.entries(P).filter(([, s]) => s.calls).sort((a, b) => b[1].calls - a[1].calls).map(([pid, s]) => {
-      const parts = CALL_KINDS.map(([k, label]) => ({ v: s.kinds[k].n, cls: KIND_CLS[k], title: label + ': ' + s.kinds[k].n }));
-      const known = CALL_KINDS.reduce((a, [k]) => a + s.kinds[k].n, 0);
-      const detail = CALL_KINDS.map(([k, label]) => {
-        const x = s.kinds[k];
-        return `<div class="kind-row"><i class="${KIND_CLS[k]}"></i><span>${label}</span><b>${x.n}</b><span class="kind-ok">${x.n ? pct(x.ok, x.n) + '%' : '—'}</span></div>`;
-      }).join('');
+      const knownCircle = CIRCLE_KINDS.reduce((a, [k]) => a + s.circle[k].n, 0);
+      const knownDuty = DUTY_KINDS.reduce((a, [k]) => a + s.duty[k].n, 0);
       return `<div class="card">
         <div class="pc-top"><span class="pc-name">${esc(playerName(pid))}</span><span class="pc-meta">${nCalls(s.calls)} · ${pct(s.callWins, s.calls)}% успешных</span></div>
-        ${known ? stackHtml(parts) + `<div class="kinds">${detail}</div>` : '<div class="pc-sub">как достался заказ — не записано</div>'}
+        ${knownCircle ? groupHtml('Как достался заказ', CIRCLE_KINDS, CIRCLE_CLS, s.circle) : '<div class="pc-sub">как достался заказ — не записано</div>'}
+        ${knownDuty ? groupHtml('Чьи обязи', DUTY_KINDS, DUTY_CLS, s.duty) : ''}
         <div class="pc-sub">раздавал ${s.deals} раз${s.batons ? ' · батоны ' + s.batons : ''}</div>
       </div>`;
     }).join('');
@@ -1687,10 +1714,8 @@ function renderPlayer(pid) {
     <div class="sb-track"><i style="width:${s.suits[x] / maxSuit * 100}%"></i></div>
     <b>${s.suits[x]}</b>
   </div>`).join('');
-  const kindRows = CALL_KINDS.map(([k, label, hint]) => {
-    const x = s.kinds[k];
-    return `<div class="kind-row" title="${hint}"><i class="${KIND_CLS[k]}"></i><span>${label}</span><b>${x.n}</b><span class="kind-ok">${x.n ? pct(x.ok, x.n) + '%' : '—'}</span></div>`;
-  }).join('');
+  const kindRows = groupHtml('Как достался заказ', CIRCLE_KINDS, CIRCLE_CLS, s.circle)
+    + groupHtml('Чьи обязи', DUTY_KINDS, DUTY_CLS, s.duty);
   const partners = Object.entries(s.partners).sort((a, b) => pct(b[1].wins, b[1].games) - pct(a[1].wins, a[1].games) || b[1].games - a[1].games)
     .map(([mate, x]) => `<div class="kind-row"><span>${esc(playerName(mate))}</span><b>${x.wins} / ${x.games}</b><span class="kind-ok">${pct(x.wins, x.games)}%</span></div>`).join('');
   const form = s.seq.slice(-12).map(w => `<i class="${w ? 'w' : 'l'}"></i>`).join('');
@@ -1877,7 +1902,7 @@ function renderSheet() {
       <button class="ph ${sheet.callPhase === 2 && !sheet.forced ? 'sel' : ''}" data-action="sheetPhase" data-p="2">2-й круг</button>
       <button class="ph warn ${sheet.forced ? 'sel' : ''}" data-action="sheetPhase" data-p="forced" ${dealerTook ? '' : 'disabled'}>Оставили</button>
     </div>
-    ${sheet.callPhase === 2 && !sheet.forced && dl && sheet.takerId ? `<div class="ph-note">${teamOf(g, dl) === teamOf(g, sheet.takerId) ? 'полез в свои обязи' : 'полез в чужие обязи'}</div>` : ''}`;
+    ${dl && sheet.takerId ? `<div class="ph-note">${teamOf(g, dl) === teamOf(g, sheet.takerId) ? 'свои обязи — раздавала своя пара' : 'чужие обязи — раздавала пара соперников'}</div>` : ''}`;
   return `<div class="sheet-backdrop"></div><div class="sheet">
     <div class="hdr"><button class="hbtn" data-action="sheetClose" aria-label="Закрыть без записи">✕</button><div class="htitle">Раунд ${rn}</div><div class="hspace"></div></div>
     <div class="sheet-body">
