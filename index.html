@@ -347,6 +347,35 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 .kind-row span:first-of-type { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .kind-row b { color:var(--text); font-variant-numeric:tabular-nums; }
 .kind-ok { width:44px; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+button.kind-row, button.rd-row { background:none; border:0; width:100%; text-align:left; font:inherit; cursor:pointer; min-height:44px; }
+button.kind-row { color:var(--text2); }
+button.rd-row { color:inherit; border-bottom:1px solid var(--grid); }
+button.rd-row:last-child { border-bottom:0; }
+button.kind-row:active, button.rd-row:active { background:var(--surface2); }
+.go { color:var(--muted); flex:0 0 auto; margin-left:2px; font-size:17px; line-height:1; font-weight:400; }
+.chipline { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.chiplink { display:inline-flex; align-items:center; min-height:44px; padding:7px 14px; border-radius:20px; background:var(--surface2); border:1px solid var(--border); color:var(--text2); font:inherit; font-size:14px; }
+button.chiplink { cursor:pointer; }
+button.chiplink:active { background:var(--surface); }
+button.pc-top { background:none; border:0; width:100%; font:inherit; color:inherit; cursor:pointer; padding:0; min-height:44px; display:flex; }
+tr[data-action] { cursor:pointer; }
+tr[data-action]:active td { background:var(--surface2); }
+.flt-sum { color:var(--muted); font-size:14px; margin:2px 0 12px; }
+.flt-chips { margin:0 0 12px; }
+.fgrp { margin-bottom:18px; }
+.fg-head { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:4px; font:inherit; color:inherit; cursor:pointer; min-height:44px; }
+.fg-head:active { background:var(--surface2); }
+.fg-date { color:var(--muted); font-size:13px; flex:0 0 auto; }
+.fg-line { flex:1; display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0; font-size:14px; }
+.fg-line span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fg-line b { font-variant-numeric:tabular-nums; flex:0 0 auto; }
+button.card { width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; display:block; }
+button.card:active { background:var(--surface2); }
+button.suit-bar { background:none; border:0; width:100%; font:inherit; color:inherit; cursor:pointer; text-align:left; min-height:44px; }
+button.suit-bar:active { background:var(--surface2); }
+button.mu-row { background:none; border:0; border-bottom:1px solid var(--grid); width:100%; font:inherit; color:inherit; cursor:pointer; text-align:left; display:block; }
+button.mu-row:active { background:var(--surface2); }
+.wr span.wrf { width:auto; white-space:nowrap; }
 .legend-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:0 14px; margin:0 0 12px; }
 .legend-box summary { min-height:44px; display:flex; align-items:center; font-size:14px; font-weight:600; color:var(--t1); list-style:none; }
 .legend-box summary::-webkit-details-marker { display:none; }
@@ -357,7 +386,7 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
   vertical-align:middle; margin-right:5px; }
 .lg-sample { border:1px dashed var(--grid); border-radius:14px; padding:12px; background:var(--bg); margin:8px 0 4px; }
 .lg-sample .card, .lg-sample .pcard, .lg-sample .mu-row { margin:0; }
-.lg-sample .pcard { pointer-events:none; }
+.lg-sample .card, .lg-sample .pcard, .lg-sample .mu-row { pointer-events:none; }
 .lg-sample .pc-top { flex-direction:column; align-items:flex-start; gap:2px; margin-bottom:6px; }
 .lg-sample .pc-name { white-space:normal; overflow:visible; font-size:15px; }
 .lg-sample .pc-meta { font-size:12px; }
@@ -392,8 +421,35 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 const UK = {
+ "нажмите на карточку — откроется страница игрока, где каждая цифра нажимается и показывает свои раздачи.": "натисніть на картку — відкриється сторінка гравця, де кожна цифра натискається і показує свої роздачі.",
+ "каждая строка и каждая пилюля нажимаются — откроются именно эти раздачи, сгруппированные по партиям.": "кожен рядок і кожна пігулка натискаються — відкриються саме ці роздачі, згруповані за партіями.",
+ "нажмите на строку игрока — откроются раздачи, где он объявлял комбинации.": "натисніть на рядок гравця — відкриються роздачі, де він оголошував комбінації.",
+ "нажмите на строку — откроются все партии этой пары.": "натисніть на рядок — відкриються всі партії цієї пари.",
+ "нажмите на встречу — откроются партии этих пар между собой.": "натисніть на зустріч — відкриються партії цих пар між собою.",
+ "удачные заказы этого вида и все заказы этого вида: 10 удачных из 12.": "вдалі замовлення цього виду і всі замовлення цього виду: 10 вдалих із 12.",
+ "успешность именно этого вида, а не всех заказов: 10 из 12 — 83%.": "успішність саме цього виду, а не всіх замовлень: 10 із 12 — 83%.",
+ "Таких раздач нет": "Таких роздач немає",
+ "Таких партий нет": "Таких партій немає",
+ "Фильтр не найден": "Фільтр не знайдено",
+ "Фильтр": "Фільтр",
+ "Удачные": "Вдалі",
+ "Неудачные": "Невдалі",
+ "успешных": "успішних",
+ "партии пары": "партії пари",
+ "вместе с": "разом із",
+ "батоны": "батони",
+ "лыжи": "лижі",
+ "козырь": "козир",
+ "комбинации": "комбінації",
+ "раздача": "роздача",
+ "раздачи": "роздачі",
+ "партиях": "партіях",
+ "партий": "партій",
+ "партии": "партії",
+ "партия": "партія",
+ "Все": "Усі",
  "свои обязи": "свої обязі",
  "чужие обязи": "чужі обязі",
  "Чьи обязи": "Чиї обязі",
@@ -404,26 +460,24 @@ const UK = {
  "заказала пара соперников": "замовила пара суперників",
  "свои обязи — раздавала своя пара": "свої обязі — роздавала своя пара",
  "чужие обязи — раздавала пара соперников": "чужі обязі — роздавала пара суперників",
- "как заказ достался: по вскрытой масти на первом круге, свободным козырем на втором или вынужденно, когда все спасовали дважды. Три числа дают все заказы: 12 + 8 + 4 = 24.": "як замовлення дісталося: за відкритою масттю на першому колі, вільним козирем на другому або вимушено, коли всі спасували двічі. Три числа дають усі замовлення: 12 + 8 + 4 = 24.",
- "сколько заказов этого вида.": "скільки замовлень цього виду.",
- "успешность именно этого вида, а не всех заказов: 10 удачных из 12.": "успішність саме цього виду, а не всіх замовлень: 10 вдалих із 12.",
+ "как заказ достался: по вскрытой масти на первом круге, свободным козырем на втором или вынужденно, когда все спасовали дважды. Три вида дают все заказы: 12 + 8 + 4 = 24.": "як замовлення дісталося: за відкритою масттю на першому колі, вільним козирем на другому або вимушено, коли всі спасували двічі. Три види дають усі замовлення: 12 + 8 + 4 = 24.",
  "чья пара раздавала в этой раздаче — это отдельный признак, он есть и на первом круге, и на втором. Свои обязи — заказала пара раздающего, чужие — пара соперников. Здесь тоже все заказы: 14 + 10 = 24.": "чия пара роздавала в цій роздачі — це окрема ознака, вона є і на першому колі, і на другому. Свої обязі — замовила пара роздавача, чужі — пара суперників. Тут теж усі замовлення: 14 + 10 = 24.",
  "Игрок — пример": "Гравець — приклад",
  "Партнёр": "Партнер",
  "сколько завершённых партий сыграно с этим игроком и в скольких из них победила его пара.": "скільки завершених партій зіграно з цим гравцем і в скількох із них перемогла його пара.",
- "доля побед: 6 из 10 партий, полоса показывает то же самое.": "частка перемог: 6 із 10 партій, смуга показує те саме.",
- "сколько раз игрок сам заказывал козырь и в какой доле эти заказы удались: 18 из 24.": "скільки разів гравець сам замовляв козир і в якій частці ці замовлення вдалися: 18 із 24.",
+ "доля побед: 6 побед из 10 партий — 60%, полоса показывает то же самое.": "частка перемог: 6 перемог із 10 партій — 60%, смуга показує те саме.",
+ "сколько раз игрок сам заказывал козырь и сколько заказов удались: 18 удачных из 24 — 75%.": "скільки разів гравець сам замовляв козир і скільки замовлень вдалися: 18 вдалих із 24 — 75%.",
  "сколько из его собственных заказов ушло в батон: шесть неудачных заказов из 24.": "скільки з його власних замовлень пішло в батон: шість невдалих замовлень із 24.",
  "сколько раз его пара получила лыжу и −100. Если лыж не было, этой части строки нет вовсе.": "скільки разів його пара отримала лижу і −100. Якщо лиж не було, цієї частини рядка немає взагалі.",
  "текущая серия побед подряд и лучшая серия за всё время.": "поточна серія перемог підряд і найкраща серія за весь час.",
- "сколько раз игрок сам заказывал козырь и в какой доле эти заказы удались: пара не ушла в батон и не получила лыжу. Здесь 18 из 24.": "скільки разів гравець сам замовляв козир і в якій частці ці замовлення вдалися: пара не пішла в батон і не отримала лижу. Тут 18 із 24.",
+ "сколько раз игрок сам заказывал козырь и сколько заказов удались: пара не ушла в батон и не получила лыжу. Здесь 18 удачных из 24 — 75%.": "скільки разів гравець сам замовляв козир і скільки замовлень вдалися: пара не пішла в батон і не отримала лижу. Тут 18 вдалих із 24 — 75%.",
  "раздавал — сколько раз игрок раздавал карты по кругу, с его заказами это не связано. Батоны — только на своём заказе; батоны пары, когда заказывал партнёр, здесь не считаются.": "роздавав — скільки разів гравець роздавав карти по колу, із його замовленнями це не пов’язано. Батони — тільки на своєму замовленні; батони пари, коли замовляв партнер, тут не рахуються.",
  "сколько раз игрок объявлял каждую комбинацию: восемь терцев, два полтинника, один деберц и три беллы.": "скільки разів гравець оголошував кожну комбінацію: вісім терців, два полтинники, один деберц і три белли.",
  "сумма в очках: 8 × 20 + 2 × 50 + 1 × 100 + 3 × 20 = 420. Это объявлено, а не получено: в раздаче с батоном эти очки уходят соперникам, а без взяток не считаются вовсе.": "сума в очках: 8 × 20 + 2 × 50 + 1 × 100 + 3 × 20 = 420. Це оголошено, а не отримано: у роздачі з батоном ці очки йдуть суперникам, а без взяток не рахуються взагалі.",
  "объявлений на 10 раздач: 14 объявлений за 48 раздач. Так можно сравнивать игроков, сыгравших разное число партий.": "оголошень на 10 роздач: 14 оголошень за 48 роздач. Так можна порівнювати гравців, які зіграли різну кількість партій.",
  "сколько завершённых партий эти двое сыграли вместе, в одной паре.": "скільки завершених партій ці двоє зіграли разом, в одній парі.",
  "сколько из них выиграли.": "скільки з них виграли.",
- "винрейт пары: 5 побед из 9 партий. Пара неупорядоченная — «А + Б» и «Б + А» это одна и та же пара.": "вінрейт пари: 5 перемог із 9 партій. Пара невпорядкована — «А + Б» і «Б + А» це одна й та сама пара.",
+ "винрейт пары: 5 побед из 9 партий — 56%. Пара неупорядоченная — «А + Б» и «Б + А» это одна и та же пара.": "вінрейт пари: 5 перемог із 9 партій — 56%. Пара невпорядкована — «А + Б» і «Б + А» це одна й та сама пара.",
  "счёт личных встреч между этими двумя парами: три победы у первой, две у второй.": "рахунок особистих зустрічей між цими двома парами: три перемоги в першої, дві в другої.",
  "сколько партий пары сыграли друг против друга: 3 + 2 = 5.": "скільки партій пари зіграли одна проти одної: 3 + 2 = 5.",
  "Что означают числа": "Що означають числа",
@@ -1087,6 +1141,28 @@ function runSelfTest() {
     ['обязи свои на 1-м круге', callDuty(kg, rd('d', [100, 62], null, 1), 0), 'own'],
     ['обязи чужие на 1-м круге', callDuty(kg, rd('a', [100, 62], null, 1), 0), 'foreign']
   ].forEach(([name, got, want]) => results.push({ case: name, pass: got === want, got: String(got), want: String(want) }));
+  const fg = {
+    id: 'tg', status: 'finished', finishedAt: '2026-01-01T00:00:00.000Z', target: 1010, winnerTeam: 0,
+    teams, firstDealerId: 'a',
+    rounds: [
+      { id: 't1', ...rd('a', [100, 62], DR(), 1) },
+      { id: 't2', ...rd('a', [60, 102], DR(), 2) },
+      { id: 't3', ...rd('c', [100, 62], DR(), 1) },
+      { id: 't4', ...rd('d', [80, 82], DR(), 2, true) },
+      { id: 't5', ...rd('a', [12, 150], DR(), 1) }
+    ]
+  };
+  const F = (fid, args) => matchFlt(fid, args, [fg]);
+  [
+    ['фильтр: заказы, всего/удачных', F('calls', ['a']).total + '/' + F('calls', ['a']).ok, '3/1'],
+    ['фильтр: батоны (лыжа не батон)', F('batons', ['a']).total, 1],
+    ['фильтр: 1-й круг', F('circle', ['a', 'first']).total, 2],
+    ['фильтр: свои обязи на 1-м круге', F('duty', ['a', 'own']).total + '/' + F('duty', ['a', 'own']).ok, '2/1'],
+    ['фильтр: раздавал', F('deals', ['a']).total, 2],
+    ['фильтр: лыжи пары партнёра', F('lyzhas', ['b']).total, 1],
+    ['фильтр: партии и победы', F('games', ['c']).total + '/' + F('games', ['c']).wins, '1/0'],
+    ['фильтр: встреча пар', F('mu', ['b~a~d~c']).total, 1]
+  ].forEach(([name, got, want]) => results.push({ case: name, pass: String(got) === String(want), got: String(got), want: String(want) }));
   const w = [
     ['победа одной пары', detectWinner([1015, 900], 1010), 0],
     ['обе перешли — большая', detectWinner([1015, 1040], 1010), 1],
@@ -1185,8 +1261,11 @@ function nav(to) { ownNav = true; location.hash = to; }
 function navReplace(hash) { ownNav = true; location.replace(hash); }
 
 function header(title, back, extra) {
+  const backBtn = back === '<'
+    ? '<button class="hbtn" data-action="histBack" aria-label="Назад">‹</button>'
+    : `<button class="hbtn" data-action="nav" data-to="${back}" aria-label="Назад">‹</button>`;
   return `<div class="hdr">
-    ${back ? `<button class="hbtn" data-action="nav" data-to="${back}" aria-label="Назад">‹</button>` : '<div class="hspace"></div>'}
+    ${back ? backBtn : '<div class="hspace"></div>'}
     <div class="htitle">${title}</div>
     ${extra || '<div class="hspace"></div>'}
   </div>`;
@@ -1370,15 +1449,16 @@ function renderGame() {
   <div class="fab-wrap"><button class="fab" data-action="openSheet">+ Раунд</button></div>`;
 }
 
+function gameCardHtml(g) {
+  const t = gameTotals(g);
+  return `<button class="gcard" data-action="nav" data-to="game-view/${g.id}">
+    <div class="gc-date">${fmtDT(g.finishedAt)} · до ${g.target} · раундов: ${g.rounds.length}</div>
+    <div class="gc-line"><span class="${g.winnerTeam === 0 ? 'win' : ''}"><span class="dot d0"></span>${esc(teamNames(g, 0))}</span><b>${t[0]} : ${t[1]}</b><span class="${g.winnerTeam === 1 ? 'win' : ''}">${esc(teamNames(g, 1))}<span class="dot d1" style="margin:0 0 0 6px"></span></span></div>
+  </button>`;
+}
 function renderHistory() {
   const games = finishedGames().slice().sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1));
-  const items = games.map(g => {
-    const t = gameTotals(g);
-    return `<button class="gcard" data-action="nav" data-to="game-view/${g.id}">
-      <div class="gc-date">${fmtDT(g.finishedAt)} · до ${g.target} · раундов: ${g.rounds.length}</div>
-      <div class="gc-line"><span class="${g.winnerTeam === 0 ? 'win' : ''}"><span class="dot d0"></span>${esc(teamNames(g, 0))}</span><b>${t[0]} : ${t[1]}</b><span class="${g.winnerTeam === 1 ? 'win' : ''}">${esc(teamNames(g, 1))}<span class="dot d1" style="margin:0 0 0 6px"></span></span></div>
-    </button>`;
-  }).join('');
+  const items = games.map(gameCardHtml).join('');
   return header('История', 'home') + `<div class="content">${items || '<div class="empty">Завершённых игр пока нет</div>'}</div>`;
 }
 
@@ -1448,7 +1528,7 @@ function renderGameView(id) {
   const rows = gameRows(g);
   const totals = rows.length ? rows[rows.length - 1].cum : [0, 0];
   const menu = `<button class="hbtn" data-action="viewMenu" data-gid="${g.id}" aria-label="Меню партии">⋯</button>`;
-  return header(fmtDT(g.finishedAt || g.createdAt), 'history', menu) + `<div class="content">
+  return header(fmtDT(g.finishedAt || g.createdAt), '<', menu) + `<div class="content">
     ${boardHtml(g, totals, g.winnerTeam)}
     ${chartSvg(g, rows)}
     <div class="sec"><div class="sec-title">Раунды — нажмите для деталей</div>${rows.map((r, i) => roundRowHtml(g, r, i)).join('')}</div>
@@ -1536,15 +1616,19 @@ function computeStats() {
   return { P, PAIR, MU, detailedHands, phasedHands, totalHands };
 }
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
-const wrHtml = p => `<div class="wr"><div class="wr-bar"><i style="width:${p}%"></i></div><span>${p}%</span></div>`;
+const frac = (ok, n) => n ? `${ok}/${n} ${pct(ok, n)}%` : '—';
+const wrHtml = (p, f) => `<div class="wr"><div class="wr-bar"><i style="width:${p}%"></i></div><span${f ? ' class="wrf"' : ''}>${f ? f + ' ' : ''}${p}%</span></div>`;
 const pairLabel = key => key.split('|').map(playerName).join(' + ');
 const CIRCLE_CLS = { first: 'k-first', second: 'k-second', left: 'k-left' };
 const DUTY_CLS = { own: 'k-own', foreign: 'k-foreign' };
-function groupHtml(title, kinds, cls, data, marks) {
+function groupHtml(title, kinds, cls, data, marks, link) {
   const rows = kinds.map(([k, label], i) => {
     const x = data[k];
-    return `<div class="kind-row"><i class="${cls[k]}"></i><span>${label}</span><b>${marks && i === 0 ? marks[0] : ''}${x.n}</b>` +
-      `<span class="kind-ok">${marks && i === 0 ? marks[1] : ''}${x.n ? pct(x.ok, x.n) + '%' : '—'}</span></div>`;
+    const inner = `<i class="${cls[k]}"></i><span>${label}</span><b>${marks && i === 0 ? marks[0] : ''}${x.n ? x.ok + '/' + x.n : x.n}</b>` +
+      `<span class="kind-ok">${marks && i === 0 ? marks[1] : ''}${x.n ? pct(x.ok, x.n) + '%' : '—'}</span>`;
+    return link && x.n
+      ? `<button class="kind-row" data-action="flt" data-f="${link.fid}/${link.pid}/${k}" data-from="${link.from}">${inner}<span class="go">›</span></button>`
+      : `<div class="kind-row">${inner}</div>`;
   }).join('');
   const stack = stackHtml(kinds.map(([k, label]) => ({ v: data[k].n, cls: cls[k], title: label + ': ' + data[k].n })));
   return `<div class="grp-title">${title}</div>${marks ? `<div class="lg-mark">${marks[2] || ''}${stack}</div>` : stack}<div class="kinds">${rows}</div>`;
@@ -1559,7 +1643,7 @@ const cal = n => `<i class="cal">${n}</i>`;
 function legendBox(sample, notes) {
   return `<details class="legend-box"><summary>Что означают числа</summary>
     <div class="lg-sample">${sample}</div>
-    ${notes.map(([n, t]) => `<div class="lg-note">${cal(n)}<span>${t}</span></div>`).join('')}
+    ${notes.map(([n, t]) => `<div class="lg-note">${n === null ? '' : cal(n)}<span>${t}</span></div>`).join('')}
   </details>`;
 }
 const per10 = (n, hands) => (hands ? (n / hands * 10).toFixed(1) : '0.0');
@@ -1576,8 +1660,8 @@ function playerCardHtml(pid, s) {
   const st = streaks(s.seq);
   return `<button class="pcard" data-action="nav" data-to="player/${pid}">
     <div class="pc-top"><span class="pc-name">${esc(playerName(pid))}</span><span class="pc-meta">${nGames(s.games)} · ${nWins(s.wins)}</span></div>
-    ${wrHtml(pct(s.wins, s.games))}
-    <div class="pc-sub">заказы ${s.calls || 0}${s.calls ? ' (' + pct(s.callWins, s.calls) + '%)' : ''} · батоны ${s.batons}${s.lyzhas ? ' · лыжи ' + s.lyzhas : ''} · серия ${st.cur} / ${st.best}</div>
+    ${wrHtml(pct(s.wins, s.games), s.wins + '/' + s.games)}
+    <div class="pc-sub">заказы ${s.calls ? frac(s.callWins, s.calls) : 0} · батоны ${s.batons}${s.lyzhas ? ' · лыжи ' + s.lyzhas : ''} · серия ${st.cur} / ${st.best}</div>
   </button>`;
 }
 function renderStats() {
@@ -1593,52 +1677,60 @@ function renderStats() {
   else if (statsTab === 'players') {
     const sample = `<div class="pcard">
       <div class="pc-top"><span class="pc-name">${SAMPLE_NAME}</span><span class="pc-meta">${cal(1)}${nGames(10)} · ${nWins(6)}</span></div>
-      <div class="lg-mark">${cal(2)}${wrHtml(60)}</div>
-      <div class="pc-sub">заказы ${cal(3)}24 (75%) · батоны ${cal(4)}6 · лыжи ${cal(5)}1 · серия ${cal(6)}2 / 4</div>
+      <div class="lg-mark">${cal(2)}${wrHtml(60, '6/10')}</div>
+      <div class="pc-sub">заказы ${cal(3)}18/24 75% · батоны ${cal(4)}6 · лыжи ${cal(5)}1 · серия ${cal(6)}2 / 4</div>
     </div>`;
     body = legendBox(sample, [
       [1, 'сколько завершённых партий сыграно с этим игроком и в скольких из них победила его пара.'],
-      [2, 'доля побед: 6 из 10 партий, полоса показывает то же самое.'],
-      [3, 'сколько раз игрок сам заказывал козырь и в какой доле эти заказы удались: 18 из 24.'],
+      [2, 'доля побед: 6 побед из 10 партий — 60%, полоса показывает то же самое.'],
+      [3, 'сколько раз игрок сам заказывал козырь и сколько заказов удались: 18 удачных из 24 — 75%.'],
       [4, 'сколько из его собственных заказов ушло в батон: шесть неудачных заказов из 24.'],
       [5, 'сколько раз его пара получила лыжу и −100. Если лыж не было, этой части строки нет вовсе.'],
-      [6, 'текущая серия побед подряд и лучшая серия за всё время.']
+      [6, 'текущая серия побед подряд и лучшая серия за всё время.'],
+      [null, 'нажмите на карточку — откроется страница игрока, где каждая цифра нажимается и показывает свои раздачи.']
     ]) + byWinrate.map(([pid, s]) => playerCardHtml(pid, s)).join('');
   } else if (statsTab === 'calls') {
     const sCircle = { first: { n: 12, ok: 10 }, second: { n: 8, ok: 5 }, left: { n: 4, ok: 3 } };
     const sDuty = { own: { n: 14, ok: 11 }, foreign: { n: 10, ok: 7 } };
     const sample = `<div class="card">
-      <div class="pc-top"><span class="pc-name">${SAMPLE_NAME}</span><span class="pc-meta">${cal(1)}${nCalls(24)} · 75% успешных</span></div>
+      <div class="pc-top"><span class="pc-name">${SAMPLE_NAME}</span><span class="pc-meta">${cal(1)}успешных 18/24 75%</span></div>
       ${groupHtml('Как достался заказ', CIRCLE_KINDS, CIRCLE_CLS, sCircle, [cal(3), cal(4), cal(2)])}
       ${groupHtml('Чьи обязи', DUTY_KINDS, DUTY_CLS, sDuty, ['', '', cal(5)])}
-      <div class="pc-sub">${cal(6)}раздавал 21 раз · батоны 6</div>
+      <div class="pc-sub chipline">${cal(6)}<span class="chiplink">раздавал 21</span><span class="chiplink">батоны 6</span></div>
     </div>`;
     const callsLegend = legendBox(sample, [
-      [1, 'сколько раз игрок сам заказывал козырь и в какой доле эти заказы удались: пара не ушла в батон и не получила лыжу. Здесь 18 из 24.'],
-      [2, 'как заказ достался: по вскрытой масти на первом круге, свободным козырем на втором или вынужденно, когда все спасовали дважды. Три числа дают все заказы: 12 + 8 + 4 = 24.'],
-      [3, 'сколько заказов этого вида.'],
-      [4, 'успешность именно этого вида, а не всех заказов: 10 удачных из 12.'],
+      [1, 'сколько раз игрок сам заказывал козырь и сколько заказов удались: пара не ушла в батон и не получила лыжу. Здесь 18 удачных из 24 — 75%.'],
+      [2, 'как заказ достался: по вскрытой масти на первом круге, свободным козырем на втором или вынужденно, когда все спасовали дважды. Три вида дают все заказы: 12 + 8 + 4 = 24.'],
+      [3, 'удачные заказы этого вида и все заказы этого вида: 10 удачных из 12.'],
+      [4, 'успешность именно этого вида, а не всех заказов: 10 из 12 — 83%.'],
       [5, 'чья пара раздавала в этой раздаче — это отдельный признак, он есть и на первом круге, и на втором. Свои обязи — заказала пара раздающего, чужие — пара соперников. Здесь тоже все заказы: 14 + 10 = 24.'],
-      [6, 'раздавал — сколько раз игрок раздавал карты по кругу, с его заказами это не связано. Батоны — только на своём заказе; батоны пары, когда заказывал партнёр, здесь не считаются.']
+      [6, 'раздавал — сколько раз игрок раздавал карты по кругу, с его заказами это не связано. Батоны — только на своём заказе; батоны пары, когда заказывал партнёр, здесь не считаются.'],
+      [null, 'каждая строка и каждая пилюля нажимаются — откроются именно эти раздачи, сгруппированные по партиям.']
     ]);
     const rows = Object.entries(P).filter(([, s]) => s.calls).sort((a, b) => b[1].calls - a[1].calls).map(([pid, s]) => {
       const knownCircle = CIRCLE_KINDS.reduce((a, [k]) => a + s.circle[k].n, 0);
       const knownDuty = DUTY_KINDS.reduce((a, [k]) => a + s.duty[k].n, 0);
       return `<div class="card">
-        <div class="pc-top"><span class="pc-name">${esc(playerName(pid))}</span><span class="pc-meta">${nCalls(s.calls)} · ${pct(s.callWins, s.calls)}% успешных</span></div>
-        ${knownCircle ? groupHtml('Как достался заказ', CIRCLE_KINDS, CIRCLE_CLS, s.circle) : '<div class="pc-sub">как достался заказ — не записано</div>'}
-        ${knownDuty ? groupHtml('Чьи обязи', DUTY_KINDS, DUTY_CLS, s.duty) : ''}
-        <div class="pc-sub">раздавал ${s.deals} раз${s.batons ? ' · батоны ' + s.batons : ''}</div>
+        <button class="pc-top" data-action="flt" data-f="calls/${pid}" data-from="s"><span class="pc-name">${esc(playerName(pid))}</span><span class="pc-meta">успешных ${frac(s.callWins, s.calls)}<span class="go">›</span></span></button>
+        ${knownCircle ? groupHtml('Как достался заказ', CIRCLE_KINDS, CIRCLE_CLS, s.circle, null, { fid: 'circle', pid, from: 's' }) : '<div class="pc-sub">как достался заказ — не записано</div>'}
+        ${knownDuty ? groupHtml('Чьи обязи', DUTY_KINDS, DUTY_CLS, s.duty, null, { fid: 'duty', pid, from: 's' }) : ''}
+        <div class="pc-sub chipline">
+          ${s.deals ? `<button class="chiplink" data-action="flt" data-f="deals/${pid}" data-from="s">раздавал ${s.deals}<span class="go">›</span></button>` : ''}
+          ${s.batons ? `<button class="chiplink" data-action="flt" data-f="batons/${pid}" data-from="s">батоны ${s.batons}<span class="go">›</span></button>` : ''}
+        </div>
       </div>`;
     }).join('');
     body = callsLegend + gap(phasedHands, totalHands, 'как достался заказ') + (rows || '<div class="empty">Заказов пока нет</div>');
   } else if (statsTab === 'decl') {
     const list = Object.entries(P).sort((a, b) => b[1].declPts - a[1].declPts);
-    const rows = list.map(([pid, s]) => `<tr>
-      <td class="pname">${esc(playerName(pid))}</td>
+    const rows = list.map(([pid, s]) => {
+      const nDecl = s.decl.terz + s.decl.fifty + s.decl.deberc + s.decl.bella;
+      return `<tr${nDecl ? ` data-action="flt" data-f="decl/${pid}/any" data-from="s"` : ''}>
+      <td class="pname">${esc(playerName(pid))}${nDecl ? '<span class="go">›</span>' : ''}</td>
       <td>${s.decl.terz || '—'}</td><td>${s.decl.fifty || '—'}</td><td>${s.decl.deberc || '—'}</td><td>${s.decl.bella || '—'}</td>
-      <td>${s.declPts}</td><td>${per10(s.decl.terz + s.decl.fifty + s.decl.deberc + s.decl.bella, s.declHands)}</td>
-    </tr>`).join('');
+      <td>${s.declPts}</td><td>${per10(nDecl, s.declHands)}</td>
+    </tr>`;
+    }).join('');
     const maxPts = Math.max(...list.map(([, s]) => s.declPts), 1);
     const bars = list.filter(([, s]) => s.declPts).map(([pid, s]) => `<div class="dbar">
       <div class="dbar-name">${esc(playerName(pid))}</div>
@@ -1657,7 +1749,8 @@ function renderStats() {
     body = legendBox(sample, [
       [1, 'сколько раз игрок объявлял каждую комбинацию: восемь терцев, два полтинника, один деберц и три беллы.'],
       [2, 'сумма в очках: 8 × 20 + 2 × 50 + 1 × 100 + 3 × 20 = 420. Это объявлено, а не получено: в раздаче с батоном эти очки уходят соперникам, а без взяток не считаются вовсе.'],
-      [3, 'объявлений на 10 раздач: 14 объявлений за 48 раздач. Так можно сравнивать игроков, сыгравших разное число партий.']
+      [3, 'объявлений на 10 раздач: 14 объявлений за 48 раздач. Так можно сравнивать игроков, сыгравших разное число партий.'],
+      [null, 'нажмите на строку игрока — откроются раздачи, где он объявлял комбинации.']
     ]) + gap(detailedHands, totalHands, 'кто объявил комбинацию')
       + `<div class="stat-scroll"><table class="stat-table compact">
         <thead><tr><th>Игрок</th><th>Терц</th><th>50</th><th>Деб</th><th>Белла</th><th title="Сколько очков объявлено. В раздаче с батоном они уходят соперникам">Объявл.</th><th title="Объявлений на 10 раздач">На 10</th></tr></thead>
@@ -1668,15 +1761,16 @@ function renderStats() {
   } else if (statsTab === 'pairs') {
     const rows = Object.values(PAIR)
       .sort((a, b) => pct(b.wins, b.games) - pct(a.wins, a.games) || b.games - a.games)
-      .map(s => `<tr><td class="pname">${esc(pairLabel(s.key))}</td><td>${s.games}</td><td>${s.wins}</td><td>${wrHtml(pct(s.wins, s.games))}</td></tr>`).join('');
+      .map(s => `<tr data-action="flt" data-f="pair/${s.key.split('|').join('~')}" data-from="s"><td class="pname">${esc(pairLabel(s.key))}<span class="go">›</span></td><td>${s.games}</td><td>${s.wins}</td><td>${wrHtml(pct(s.wins, s.games), s.wins + '/' + s.games)}</td></tr>`).join('');
     const sample = `<div class="stat-scroll"><table class="stat-table" style="min-width:420px">
       <thead><tr><th>Пара</th><th>Игры</th><th>Победы</th><th>Винрейт</th></tr></thead>
       <tbody><tr><td class="pname">${SAMPLE_NAME} + Партнёр</td><td>${cal(1)}9</td><td>${cal(2)}5</td>
-        <td>${wrHtml(56).replace('<span>', '<span>' + cal(3))}</td></tr></tbody></table></div>`;
+        <td>${wrHtml(56, '5/9').replace('class="wrf">', 'class="wrf">' + cal(3))}</td></tr></tbody></table></div>`;
     body = legendBox(sample, [
       [1, 'сколько завершённых партий эти двое сыграли вместе, в одной паре.'],
       [2, 'сколько из них выиграли.'],
-      [3, 'винрейт пары: 5 побед из 9 партий. Пара неупорядоченная — «А + Б» и «Б + А» это одна и та же пара.']
+      [3, 'винрейт пары: 5 побед из 9 партий — 56%. Пара неупорядоченная — «А + Б» и «Б + А» это одна и та же пара.'],
+      [null, 'нажмите на строку — откроются все партии этой пары.']
     ]) + `<div class="stat-scroll"><table class="stat-table" style="min-width:420px">
       <thead><tr><th>Пара</th><th>Игры</th><th>Победы</th><th>Винрейт</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
@@ -1687,14 +1781,15 @@ function renderStats() {
     </div>`;
     const muLegend = legendBox(sample, [
       [1, 'счёт личных встреч между этими двумя парами: три победы у первой, две у второй.'],
-      [2, 'сколько партий пары сыграли друг против друга: 3 + 2 = 5.']
+      [2, 'сколько партий пары сыграли друг против друга: 3 + 2 = 5.'],
+      [null, 'нажмите на встречу — откроются партии этих пар между собой.']
     ]);
     body = muLegend + (Object.values(MU).sort((a, b) => b.games - a.games).map(m => {
       const [ka, kb] = m.keys;
-      return `<div class="mu-row">
+      return `<button class="mu-row" data-action="flt" data-f="mu/${ka.split('|').concat(kb.split('|')).join('~')}" data-from="s">
         <div class="mu-names"><span>${esc(pairLabel(ka))}</span><b>${m.wins[ka] || 0} : ${m.wins[kb] || 0}</b><span>${esc(pairLabel(kb))}</span></div>
-        <div class="mu-sub">игр: ${m.games}</div>
-      </div>`;
+        <div class="mu-sub">игр: ${m.games}<span class="go">›</span></div>
+      </button>`;
     }).join('') || '<div class="empty">Встреч пока нет</div>');
   }
   return header('Статистика', 'home') + `<div class="content">${tabs}${body}</div>`;
@@ -1708,44 +1803,189 @@ function renderPlayer(pid) {
   if (!s) return header(esc(p.name), 'stats') + '<div class="content"><div class="empty">Завершённых партий с этим игроком нет</div></div>';
   const st = streaks(s.seq);
   const row = (k, v) => `<div class="rd-row"><span class="rd-k">${k}</span><span class="rd-v">${v}</span></div>`;
+  const rowL = (k, v, f, mode) => `<button class="rd-row" data-action="flt" data-f="${f}" data-from="p"${mode ? ` data-mode="${mode}"` : ''}><span class="rd-k">${k}</span><span class="rd-v">${v}</span><span class="go">›</span></button>`;
   const maxSuit = Math.max(...Object.values(s.suits), 1);
-  const suitBars = Object.keys(SUITS).map(x => `<div class="suit-bar">
-    <span class="${SUIT_CLS[x]}">${SUITS[x]}</span>
+  const suitBars = Object.keys(SUITS).map(x => {
+    const inner = `<span class="${SUIT_CLS[x]}">${SUITS[x]}</span>
     <div class="sb-track"><i style="width:${s.suits[x] / maxSuit * 100}%"></i></div>
-    <b>${s.suits[x]}</b>
-  </div>`).join('');
-  const kindRows = groupHtml('Как достался заказ', CIRCLE_KINDS, CIRCLE_CLS, s.circle)
-    + groupHtml('Чьи обязи', DUTY_KINDS, DUTY_CLS, s.duty);
+    <b>${s.suits[x]}</b>`;
+    return s.suits[x]
+      ? `<button class="suit-bar" data-action="flt" data-f="suit/${pid}/${x}" data-from="p">${inner}<span class="go">›</span></button>`
+      : `<div class="suit-bar">${inner}</div>`;
+  }).join('');
+  const kindRows = groupHtml('Как достался заказ', CIRCLE_KINDS, CIRCLE_CLS, s.circle, null, { fid: 'circle', pid, from: 'p' })
+    + groupHtml('Чьи обязи', DUTY_KINDS, DUTY_CLS, s.duty, null, { fid: 'duty', pid, from: 'p' });
   const partners = Object.entries(s.partners).sort((a, b) => pct(b[1].wins, b[1].games) - pct(a[1].wins, a[1].games) || b[1].games - a[1].games)
-    .map(([mate, x]) => `<div class="kind-row"><span>${esc(playerName(mate))}</span><b>${x.wins} / ${x.games}</b><span class="kind-ok">${pct(x.wins, x.games)}%</span></div>`).join('');
+    .map(([mate, x]) => `<button class="kind-row" data-action="flt" data-f="with/${pid}/${mate}" data-from="p"><span>${esc(playerName(mate))}</span><b>${x.wins}/${x.games}</b><span class="kind-ok">${pct(x.wins, x.games)}%</span><span class="go">›</span></button>`).join('');
   const form = s.seq.slice(-12).map(w => `<i class="${w ? 'w' : 'l'}"></i>`).join('');
+  const declRow = (label, kind) => s.decl[kind] ? rowL(label, s.decl[kind], `decl/${pid}/${kind}`) : row(label, 0);
   return header(esc(p.name), 'stats') + `<div class="content">
-    <div class="card">
-      <div class="pc-top"><span class="pc-name">${nGames(s.games)} · ${nWins(s.wins)}</span><span class="pc-meta">серия ${st.cur} / ${st.best}</span></div>
-      ${wrHtml(pct(s.wins, s.games))}
+    <button class="card" data-action="flt" data-f="games/${pid}" data-from="p">
+      <div class="pc-top"><span class="pc-name">${nGames(s.games)} · ${nWins(s.wins)}</span><span class="pc-meta">серия ${st.cur} / ${st.best}<span class="go">›</span></span></div>
+      ${wrHtml(pct(s.wins, s.games), s.wins + '/' + s.games)}
       <div class="form">${form}</div>
       <div class="pc-sub">последние партии, слева старые</div>
-    </div>
+    </button>
     <div class="sec"><div class="sec-title">Заказы</div><div class="card">
-      ${row('Всего заказов', `${s.calls} из ${s.hands} раздач`)}
-      ${row('Успешных', s.calls ? `${s.callWins} (${pct(s.callWins, s.calls)}%)` : '—')}
-      ${row('Батоны на своём заказе', s.batons)}
-      ${row('Лыжи пары', s.lyzhas)}
-      ${row('Раздавал', s.deals)}
+      ${s.calls ? rowL('Всего заказов', `${s.calls} из ${s.hands} раздач`, `calls/${pid}`) : row('Всего заказов', `0 из ${s.hands} раздач`)}
+      ${s.calls ? rowL('Успешных', frac(s.callWins, s.calls), `calls/${pid}`, 'ok') : row('Успешных', '—')}
+      ${s.batons ? rowL('Батоны на своём заказе', s.batons, `batons/${pid}`) : row('Батоны на своём заказе', 0)}
+      ${s.lyzhas ? rowL('Лыжи пары', s.lyzhas, `lyzhas/${pid}`) : row('Лыжи пары', 0)}
+      ${s.deals ? rowL('Раздавал', s.deals, `deals/${pid}`) : row('Раздавал', 0)}
       <div class="kinds" style="margin-top:10px">${kindRows}</div>
     </div></div>
     <div class="sec"><div class="sec-title">Козырь при заказе</div><div class="card">${suitBars}</div></div>
     <div class="sec"><div class="sec-title">Комбинации</div><div class="card">
-      ${row('Терц', s.decl.terz)}
-      ${row('Полтинник', s.decl.fifty)}
-      ${row('Деберц', s.decl.deberc)}
-      ${row('Белла', s.decl.bella)}
+      ${declRow('Терц', 'terz')}
+      ${declRow('Полтинник', 'fifty')}
+      ${declRow('Деберц', 'deberc')}
+      ${declRow('Белла', 'bella')}
       ${row('Объявлено очками', s.declPts)}
       ${row('На 10 раздач', per10(s.decl.terz + s.decl.fifty + s.decl.deberc + s.decl.bella, s.declHands))}
       ${s.declHands < s.hands ? `<div class="rd-note" style="margin-top:8px">детализация есть по ${s.declHands} раздачам из ${s.hands}</div>` : ''}
     </div></div>
     ${partners ? `<div class="sec"><div class="sec-title">С партнёрами</div><div class="card"><div class="kinds">${partners}</div></div></div>` : ''}
   </div>`;
+}
+
+const FLT_ROUND = {
+  calls: (a, g, row) => row.round.trumpTakerId === a[0],
+  batons: (a, g, row) => row.round.trumpTakerId === a[0] && row.baton !== null,
+  lyzhas: (a, g, row) => row.lyzha !== null && g.teams[row.lyzha].includes(a[0]),
+  deals: (a, g, row, idx) => dealerForRound(g, idx) === a[0],
+  circle: (a, g, row) => row.round.trumpTakerId === a[0] && callCircle(row.round) === a[1],
+  duty: (a, g, row, idx) => row.round.trumpTakerId === a[0] && callDuty(g, row.round, idx) === a[1],
+  suit: (a, g, row) => row.round.trumpTakerId === a[0] && row.round.trumpSuit === a[1],
+  decl: (a, g, row) => {
+    const r = row.round;
+    if (!r.declarers) return false;
+    const ti = teamOf(g, a[0]);
+    if (ti < 0) return false;
+    const d = r.declarers[ti][g.teams[ti].indexOf(a[0])];
+    if (a[1] === 'bella') return !!d.bella;
+    if (a[1] === 'any') return d.terz + d.fifty + d.deberc > 0 || !!d.bella;
+    return d[a[1]] > 0;
+  }
+};
+const pairKeyOf = s => s.split('~').sort().join('|');
+const FLT_GAME = {
+  games: (a, g) => (g.teams.flat().includes(a[0]) ? { win: g.teams[g.winnerTeam].includes(a[0]) } : null),
+  with: (a, g) => {
+    const ti = g.teams.findIndex(t => t.includes(a[0]) && t.includes(a[1]));
+    return ti < 0 ? null : { win: g.winnerTeam === ti };
+  },
+  pair: (a, g) => {
+    const key = pairKeyOf(a[0]);
+    const ti = g.teams.findIndex(t => t.slice().sort().join('|') === key);
+    return ti < 0 ? null : { win: g.winnerTeam === ti };
+  },
+  mu: (a, g) => {
+    const ids = a[0].split('~');
+    const ka = ids.slice(0, 2).sort().join('|');
+    const kb = ids.slice(2).sort().join('|');
+    const keys = g.teams.map(t => t.slice().sort().join('|'));
+    return ka !== kb && keys.includes(ka) && keys.includes(kb) ? { win: false } : null;
+  }
+};
+function matchFlt(fid, args, games) {
+  games = games || finishedGames().slice().sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1));
+  if (FLT_GAME[fid]) {
+    const list = [];
+    for (const g of games) {
+      const m = FLT_GAME[fid](args, g);
+      if (m) list.push({ g, win: m.win });
+    }
+    return { type: 'games', list, total: list.length, wins: list.filter(x => x.win).length };
+  }
+  const groups = [];
+  let total = 0;
+  let ok = 0;
+  for (const g of games) {
+    const items = [];
+    gameRows(g).forEach((row, idx) => {
+      if (FLT_ROUND[fid](args, g, row, idx)) items.push({ row, idx, ok: !callFailed(row) });
+    });
+    if (items.length) {
+      groups.push({ g, items });
+      total += items.length;
+      ok += items.filter(i => i.ok).length;
+    }
+  }
+  return { type: 'rounds', groups, total, ok };
+}
+const CALL_FLTS = ['calls', 'circle', 'duty', 'suit'];
+const kindLabel = (kinds, k) => (kinds.find(x => x[0] === k) || ['', k])[1];
+const DECL_TITLES = { terz: 'терц', fifty: 'полтинник', deberc: 'деберц', bella: 'белла', any: 'комбинации' };
+function fltTitle(fid, args) {
+  switch (fid) {
+    case 'calls': return 'заказы';
+    case 'batons': return 'батоны';
+    case 'lyzhas': return 'лыжи';
+    case 'deals': return 'раздавал';
+    case 'circle': return kindLabel(CIRCLE_KINDS, args[1]);
+    case 'duty': return kindLabel(DUTY_KINDS, args[1]);
+    case 'suit': return 'козырь ' + (SUITS[args[1]] || '');
+    case 'decl': return DECL_TITLES[args[1]] || 'комбинации';
+    case 'games': return 'партии';
+    case 'with': return 'вместе с ' + playerName(args[1]);
+    case 'pair': return 'партии пары';
+    default: return '';
+  }
+}
+let fltMode = 'all';
+let fltShown = '';
+function renderFiltered(specStr) {
+  const seg = specStr.split('/');
+  const from = seg[0];
+  const fid = seg[1];
+  const args = seg.slice(2);
+  if (!fid || !(FLT_ROUND[fid] || FLT_GAME[fid])) {
+    return header('Фильтр', 'stats') + '<div class="content"><div class="empty">Фильтр не найден</div></div>';
+  }
+  if (specStr !== fltShown) { fltMode = 'all'; fltShown = specStr; }
+  const back = from === 'p' ? 'player/' + args[0] : 'stats';
+  const m = matchFlt(fid, args);
+  const title = fid === 'mu' ? 'Встречи'
+    : fid === 'pair' ? `${esc(pairLabel(pairKeyOf(args[0])))} — ${fltTitle(fid, args)}`
+    : `${esc(playerName(args[0]))} — ${fltTitle(fid, args)}`;
+  let chips = '';
+  let sum = '';
+  let body = '';
+  if (m.type === 'rounds') {
+    if (CALL_FLTS.includes(fid) && m.total) {
+      chips = `<div class="chips flt-chips">
+        <button class="chip ${fltMode === 'all' ? 'sel' : ''}" data-action="fltMode" data-m="all">Все ${m.total}</button>
+        <button class="chip ${fltMode === 'ok' ? 'sel' : ''}" data-action="fltMode" data-m="ok">Удачные ${m.ok}</button>
+        <button class="chip ${fltMode === 'fail' ? 'sel' : ''}" data-action="fltMode" data-m="fail">Неудачные ${m.total - m.ok}</button>
+      </div>`;
+    }
+    const pass = it => fltMode === 'all' || (fltMode === 'ok' ? it.ok : !it.ok);
+    const groups = m.groups.map(gr => ({ g: gr.g, items: gr.items.filter(pass) })).filter(gr => gr.items.length);
+    const shown = groups.reduce((a, gr) => a + gr.items.length, 0);
+    sum = `<div class="flt-sum">${shown} ${plural(shown, 'раздача', 'раздачи', 'раздач')} в ${groups.length} ${plural(groups.length, 'партии', 'партиях', 'партиях')}</div>`;
+    body = groups.map(gr => {
+      const t = gameTotals(gr.g);
+      return `<div class="fgrp">
+        <button class="fg-head" data-action="nav" data-to="game-view/${gr.g.id}">
+          <span class="fg-date">${fmtDT(gr.g.finishedAt)}</span>
+          <span class="fg-line"><span style="color:var(--t0)">${esc(teamNames(gr.g, 0))}</span><b>${t[0]} : ${t[1]}</b><span style="color:var(--t1)">${esc(teamNames(gr.g, 1))}</span></span>
+          <span class="go">›</span>
+        </button>
+        ${gr.items.map(it => roundRowHtml(gr.g, it.row, it.idx)).join('')}
+      </div>`;
+    }).join('') || '<div class="empty">Таких раздач нет</div>';
+  } else {
+    if (fid !== 'mu' && m.total) {
+      chips = `<div class="chips flt-chips">
+        <button class="chip ${fltMode === 'all' ? 'sel' : ''}" data-action="fltMode" data-m="all">Все ${m.total}</button>
+        <button class="chip ${fltMode === 'wins' ? 'sel' : ''}" data-action="fltMode" data-m="wins">Победы ${m.wins}</button>
+      </div>`;
+    }
+    const list = fltMode === 'wins' ? m.list.filter(x => x.win) : m.list;
+    sum = `<div class="flt-sum">${list.length} ${plural(list.length, 'партия', 'партии', 'партий')}</div>`;
+    body = list.map(x => gameCardHtml(x.g)).join('') || '<div class="empty">Таких партий нет</div>';
+  }
+  return header(title, back) + `<div class="content">${chips}${sum}${body}</div>`;
 }
 
 function renderSettings() {
@@ -1988,6 +2228,7 @@ function render() {
   else if (r === 'history') app.innerHTML = renderHistory();
   else if (r.startsWith('game-view/')) app.innerHTML = renderGameView(r.slice(10));
   else if (r.startsWith('player/')) app.innerHTML = renderPlayer(r.slice(7));
+  else if (r.startsWith('flt/')) app.innerHTML = renderFiltered(r.slice(4));
   else if (r === 'stats') app.innerHTML = renderStats();
   else if (r === 'settings') app.innerHTML = renderSettings();
   else { navReplace('#home'); return; }
@@ -2045,6 +2286,9 @@ function finishGame(g, w) {
 
 const ACTIONS = {
   nav: d => nav(d.to),
+  flt: d => { fltMode = d.mode || 'all'; fltShown = d.from + '/' + d.f; nav('flt/' + fltShown); },
+  fltMode: d => { fltMode = d.m; render(); },
+  histBack: () => { if (history.length > 1) history.back(); else nav('history'); },
   hintDismiss: () => { try { localStorage.setItem('deberc.hint', '1'); } catch {} render(); },
   reloadApp: () => location.reload(),
   goNew: async () => {
