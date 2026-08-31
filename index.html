@@ -345,6 +345,14 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 .kind-row span:first-of-type { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .kind-row b { color:var(--text); font-variant-numeric:tabular-nums; }
 .kind-ok { width:44px; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+.legend-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:0 14px; margin:0 0 12px; }
+.legend-box summary { min-height:44px; display:flex; align-items:center; font-size:14px; font-weight:600; color:var(--t1); list-style:none; }
+.legend-box summary::-webkit-details-marker { display:none; }
+.legend-box summary::after { content:'▾'; margin-left:6px; }
+.legend-box[open] summary::after { content:'▴'; }
+.lg-row { padding:8px 0; border-top:1px solid var(--grid); font-size:13px; color:var(--text2); }
+.lg-row b { display:block; color:var(--text); font-weight:700; margin-bottom:2px; }
+.lg-row:last-child { padding-bottom:12px; }
 .legend-kinds { display:flex; flex-wrap:wrap; gap:12px; font-size:13px; color:var(--text2); margin-bottom:10px; }
 .legend-kinds i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; }
 .dbar { display:flex; align-items:center; gap:10px; margin:8px 0; }
@@ -371,8 +379,19 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 const UK = {
+ "Что означают числа": "Що означають числа",
+ "Справа от имени": "Праворуч від імені",
+ "сколько раз игрок сам заказывал козырь и в какой доле эти заказы удались: пара не ушла в батон и не получила лыжу.": "скільки разів гравець сам замовляв козир і в якій частці ці замовлення вдалися: пара не пішла в батон і не отримала лижу.",
+ "Цветная полоска": "Кольорова смужка",
+ "те же заказы, разложенные по видам в пропорции.": "ті самі замовлення, розкладені за видами в пропорції.",
+ "Четыре строки": "Чотири рядки",
+ "слева число заказов этого вида, справа успешность именно этого вида. Сумма четырёх строк равна общему числу заказов.": "ліворуч кількість замовлень цього виду, праворуч успішність саме цього виду. Сума чотирьох рядків дорівнює загальній кількості замовлень.",
+ "раздавал N раз": "роздавав N разів",
+ "сколько раз игрок раздавал карты по кругу. С его заказами не связано.": "скільки разів гравець роздавав карти по колу. З його замовленнями не пов’язано.",
+ "батоны N": "батони N",
+ "батоны только на своём заказе. Батоны пары, когда заказывал партнёр, здесь не считаются.": "батони тільки на своєму замовленні. Батони пари, коли замовляв партнер, тут не рахуються.",
  "Язык": "Мова",
  "Журнал лежит в облаке, все устройства читают и пишут его автоматически. Фраза вводится один раз на устройство и хранится только в нём — без неё сервер не отдаёт и не принимает данные. Без сети приложение работает локально и дошлёт данные позже. «Заменить серверными» — только на случай, когда на этом устройстве оказались неверные данные и их надо отбросить.": "Журнал лежить у хмарі, усі пристрої читають і пишуть його автоматично. Фраза вводиться один раз на пристрій і зберігається лише в ньому — без неї сервер не віддає і не приймає дані. Без мережі застосунок працює локально і дошле дані пізніше. «Замінити серверними» — тільки на випадок, коли на цьому пристрої опинилися невірні дані і їх треба відкинути.",
  "Не удалось прочитать сохранённые данные. Они отложены в резервный слот, приложение начато с чистого листа. Если есть бэкап — импортируйте его в Настройках.": "Не вдалося прочитати збережені дані. Вони відкладені в резервний слот, застосунок починає з чистого аркуша. Якщо є бекап — імпортуйте його в Налаштуваннях.",
@@ -639,7 +658,7 @@ let lang = (() => { try { return localStorage.getItem(LANG_KEY) === 'uk' ? 'uk' 
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const UK_LONG = Object.keys(UK).filter(k => k.length >= 5 && UK[k] !== k).sort((a, b) => b.length - a.length);
 const UK_SHORT = Object.keys(UK).filter(k => k.length < 5 && UK[k] !== k)
-  .map(k => [new RegExp('(^|[^А-Яа-яЁё])' + reEsc(k) + '([^А-Яа-яЁё]|$)', 'g'), UK[k]]);
+  .map(k => [new RegExp('(^|[^А-Яа-яЁёІіЇїЄєҐґ])' + reEsc(k) + '([^А-Яа-яЁёІіЇїЄєҐґ]|$)', 'g'), UK[k]]);
 const UK_RE = UK_LONG.length ? new RegExp(UK_LONG.map(reEsc).join('|'), 'g') : null;
 function tr(s) {
   if (lang !== 'uk' || !s || !/[А-Яа-яЁё]/.test(s)) return s;
@@ -1512,6 +1531,14 @@ function renderStats() {
   else if (statsTab === 'players') {
     body = byWinrate.map(([pid, s]) => playerCardHtml(pid, s)).join('');
   } else if (statsTab === 'calls') {
+    const lg = (k, v) => `<div class="lg-row"><b>${k}</b>${v}</div>`;
+    const callsLegend = `<details class="legend-box"><summary>Что означают числа</summary>
+      ${lg('Справа от имени', 'сколько раз игрок сам заказывал козырь и в какой доле эти заказы удались: пара не ушла в батон и не получила лыжу.')}
+      ${lg('Цветная полоска', 'те же заказы, разложенные по видам в пропорции.')}
+      ${lg('Четыре строки', 'слева число заказов этого вида, справа успешность именно этого вида. Сумма четырёх строк равна общему числу заказов.')}
+      ${lg('раздавал N раз', 'сколько раз игрок раздавал карты по кругу. С его заказами не связано.')}
+      ${lg('батоны N', 'батоны только на своём заказе. Батоны пары, когда заказывал партнёр, здесь не считаются.')}
+    </details>`;
     const rows = Object.entries(P).filter(([, s]) => s.calls).sort((a, b) => b[1].calls - a[1].calls).map(([pid, s]) => {
       const parts = CALL_KINDS.map(([k, label]) => ({ v: s.kinds[k].n, cls: KIND_CLS[k], title: label + ': ' + s.kinds[k].n }));
       const known = CALL_KINDS.reduce((a, [k]) => a + s.kinds[k].n, 0);
@@ -1525,7 +1552,7 @@ function renderStats() {
         <div class="pc-sub">раздавал ${s.deals} раз${s.batons ? ' · батоны ' + s.batons : ''}</div>
       </div>`;
     }).join('');
-    body = gap(phasedHands, totalHands, 'как достался заказ') + (rows || '<div class="empty">Заказов пока нет</div>');
+    body = callsLegend + gap(phasedHands, totalHands, 'как достался заказ') + (rows || '<div class="empty">Заказов пока нет</div>');
   } else if (statsTab === 'decl') {
     const list = Object.entries(P).sort((a, b) => b[1].declPts - a[1].declPts);
     const rows = list.map(([pid, s]) => `<tr>
