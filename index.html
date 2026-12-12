@@ -184,6 +184,9 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 .m-input:focus { outline:none; border-color:var(--t1); }
 .m-btns { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
 .m-btns.m-stack { flex-direction:column; }
+.m-btns { flex-wrap:wrap; }
+.m-btns .m-full { flex:1 1 100%; }
+.btn.m-alt { background:linear-gradient(135deg,#7c4dff,#b44be0); border-color:transparent; color:#fff; box-shadow:0 4px 14px rgba(150,80,240,0.35); }
 .m-btns.m-stack .btn { width:100%; }
 .btn.danger-ghost { background:transparent; color:var(--danger); }
 .victory { text-align:center; padding:40px 20px; }
@@ -487,7 +490,7 @@ button.mu-row:active { background:var(--surface2); }
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.15.6';
+const APP_VERSION = '1.15.9';
 const UK = {
  "нажмите на карточку — откроется страница игрока, где каждая цифра нажимается и показывает свои раздачи.": "натисніть на картку — відкриється сторінка гравця, де кожна цифра натискається і показує свої роздачі.",
  "каждая строка и каждая пилюля нажимаются — откроются именно эти раздачи, сгруппированные по партиям.": "кожен рядок і кожна пігулка натискаються — відкриються саме ці роздачі, згруповані за партіями.",
@@ -802,6 +805,13 @@ const UK = {
  "До": "До",
  "из": "із",
  "Удалить последний раунд": "Видалити останній раунд",
+ "Альтернативный раунд": "Альтернативний раунд",
+ "Альтернативная ветка подсчёта": "Альтернативна гілка підрахунку",
+ "Вы собираетесь создать альтернативную версию этого раунда — ту, где всё сыграно «как надо было».": "Ви збираєтеся створити альтернативну версію цього раунду — ту, де все зіграно «як треба було».",
+ "Это может пересчитать итоговый счёт, переписать историю партии и открыть разлом в пространственно-временном континууме. Отменить последствия будет невозможно.": "Це може перерахувати підсумковий рахунок, переписати історію партії й відкрити розлом у просторово-часовому континуумі. Скасувати наслідки буде неможливо.",
+ "Вы уверены, что хотите продолжить?": "Ви впевнені, що хочете продовжити?",
+ "Да, продолжить": "Так, продовжити",
+ "Нет, вернуться": "Ні, повернутись",
  "Текущий счёт": "Поточний рахунок",
  "зелёное число — сколько лыж сделала эта пара: соперники набрали меньше 13 очков за раздачу и получили −100.": "зелене число — скільки лиж зробила ця пара: суперники набрали менше 13 очок за роздачу й отримали −100.",
  "красное число — сколько лыж получила эта пара, то есть сколько раз −100 записали ей.": "червоне число — скільки лиж отримала ця пара, тобто скільки разів −100 записали їй.",
@@ -915,6 +925,7 @@ const SYNC_URL = '/api/journal/deberc';
 const DEAL_TOTAL = 162;
 const DECL_PTS = { terz: 20, fifty: 50, bella: 20, deberc: 100 };
 const DECL_MAX = { terz: 4, fifty: 1, deberc: 1 };
+const ALT_ROUND_URL = 'https://www.youtube.com/watch?v=H6M1OF_E0IA';
 const nextDeclCount = (kind, cur) => (cur >= DECL_MAX[kind] ? 0 : cur + 1);
 const DECL_NAMES = { terz: 'Терц', fifty: '50', deberc: 'Деберц' };
 const LYZHA_LIMIT = 13;
@@ -2841,8 +2852,13 @@ const ACTIONS = {
     if (!g) return;
     const idx = g.rounds.findIndex(r => r.id === d.rid);
     if (idx < 0) return;
-    const buttons = [{ key: 'close', label: 'Закрыть', cls: 'ghost' }, { key: 'edit', label: 'Исправить', cls: 'primary' }];
+    const buttons = [{ key: 'alt', label: '✨ Альтернативный раунд', cls: 'm-full m-alt' }, { key: 'close', label: 'Закрыть', cls: 'ghost' }, { key: 'edit', label: 'Исправить', cls: 'primary' }];
     const res = await modal({ title: 'Раунд ' + (idx + 1), body: roundDetailsHtml(g, gameRows(g), idx), buttons });
+    if (res.key === 'alt') {
+      const go = (await modal({ title: 'Альтернативная ветка подсчёта', body: '<p style="margin:0 0 10px">Вы собираетесь создать альтернативную версию этого раунда — ту, где всё сыграно «как надо было».</p><p style="margin:0 0 10px">Это может пересчитать итоговый счёт, переписать историю партии и открыть разлом в пространственно-временном континууме. Отменить последствия будет невозможно.</p><p style="margin:0"><b>Вы уверены, что хотите продолжить?</b></p>', buttons: [{ key: 'yes', label: 'Да, продолжить', cls: 'danger' }, { key: 'no', label: 'Нет, вернуться', cls: 'ghost' }] })).key === 'yes';
+      if (go) window.open(ALT_ROUND_URL, '_blank', 'noopener');
+      return;
+    }
     if (res.key === 'edit' && !(await blockedByActive(g))) ACTIONS.editRound({ rid: d.rid, gid: d.gid });
   },
   editRound: d => {
