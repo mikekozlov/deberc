@@ -185,6 +185,7 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 .m-btns { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
 .m-btns.m-stack { flex-direction:column; }
 .m-btns { flex-wrap:wrap; }
+.m-btns:not(.m-stack) .btn { flex:1 1 0; min-width:min(max-content,100%); }
 .m-btns .m-full { flex:1 1 100%; }
 .stat-table.pairs-t { min-width:0; width:100%; table-layout:auto; }
 .stat-table.pairs-t th, .stat-table.pairs-t td { padding:9px 4px; font-size:14px; }
@@ -501,7 +502,7 @@ button.mu-row:active { background:var(--surface2); }
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.16.1';
+const APP_VERSION = '1.16.2';
 const UK = {
  "нажмите на карточку — откроется страница игрока, где каждая цифра нажимается и показывает свои раздачи.": "натисніть на картку — відкриється сторінка гравця, де кожна цифра натискається і показує свої роздачі.",
  "каждая строка и каждая пилюля нажимаются — откроются именно эти раздачи, сгруппированные по партиям.": "кожен рядок і кожна пігулка натискаються — відкриються саме ці роздачі, згруповані за партіями.",
