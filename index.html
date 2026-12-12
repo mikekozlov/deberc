@@ -256,6 +256,61 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 .mu-names span:last-child { text-align:right; }
 .mu-sub { font-size:13px; color:var(--muted); margin-top:4px; text-align:center; }
 .chip.sel { background:var(--t1-soft); border-color:var(--t1); color:var(--t1); }
+.lz-m { color:#43c26d; font-weight:700; } .lz-g { color:#f06a60; font-weight:700; }
+.chip.here::before { content:''; display:inline-block; width:8px; height:8px; border-radius:4px; background:#43c26d; margin-right:8px; vertical-align:1px; }
+.seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:3px; }
+.seg button { min-height:44px; border-radius:9px; color:var(--text2); font-size:15px; }
+.seg button.sel { background:var(--t1-fill); color:#fff; font-weight:600; }
+.hint { font-size:13px; color:var(--text2); line-height:1.45; margin:6px 2px 0; }
+.ctl-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0; }
+.ctl-row .chip { min-height:40px; padding:6px 14px; font-size:14px; }
+.ctl-lbl { font-size:13px; color:var(--muted); }
+.ev-card { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px 16px; margin:12px 0; }
+.ev-card:active { background:var(--surface2); }
+.ev-card .ev-t { font-weight:700; }
+.ev-card .ev-s { font-size:14px; color:var(--text2); margin-top:2px; }
+.ev-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--grid); }
+.ev-row:first-of-type { border-top:0; }
+.ev-dot { width:10px; height:10px; border-radius:5px; flex:0 0 auto; background:#46505e; }
+.ev-dot.on { background:#43c26d; }
+.ev-name { font-weight:600; }
+.ev-name.off { color:var(--text2); }
+.ev-sub { font-size:13px; color:var(--text2); margin-top:2px; }
+.ev-btn { min-width:104px; min-height:44px; border-radius:12px; font-size:15px; margin-left:auto; flex:0 0 auto; }
+.ev-btn.go-in { background:#43c26d; color:#0f141b; font-weight:700; }
+.ev-btn.go-out { border:1px solid var(--border); color:var(--text2); }
+.ev-add { width:100%; min-height:44px; margin-top:8px; border:1px dashed var(--grid); border-radius:12px; color:var(--text2); }
+.sug { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0 8px; }
+.sug > div { border-radius:12px; padding:10px 12px; }
+.sug .s0 { background:var(--t0-soft); } .sug .s1 { background:var(--t1-soft); }
+.sug .sl { font-size:12px; font-weight:700; letter-spacing:0.5px; }
+.sug .s0 .sl { color:#e0a640; } .sug .s1 .sl { color:#6aa8f0; }
+.sug .sn { font-size:17px; font-weight:700; margin:4px 0; }
+.sug .sx { font-size:13px; color:var(--text2); }
+.btn-row { display:flex; gap:8px; margin-top:12px; }
+.btn-row .btn { flex:1; }
+.ev-log { display:flex; gap:12px; font-size:15px; padding:4px 0; }
+.ev-log span:first-child { width:48px; color:var(--text2); flex:0 0 auto; font-variant-numeric:tabular-nums; }
+.stat-table td.few { color:#e0a640; font-weight:700; }
+.mx { width:100%; border-collapse:separate; border-spacing:2px; table-layout:fixed; margin:8px 0; }
+.mx th { font-size:12px; color:var(--text2); font-weight:600; text-align:center; }
+.mx thead th { padding:0 0 6px; vertical-align:bottom; }
+.mx thead th span { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; display:inline-block; }
+.mx tbody th { text-align:left; padding-right:6px; font-size:13px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mx col.mx-name { width:92px; }
+.mx td { height:38px; text-align:center; font-size:13px; border-radius:6px; font-variant-numeric:tabular-nums; }
+.mx td.dg { color:var(--grid); }
+.mx td.m0 { background:var(--surface); color:#e0a640; font-weight:700; }
+.mx td.m1 { background:rgba(57,135,229,0.16); }
+.mx td.m2 { background:rgba(57,135,229,0.34); }
+.mx td.m3 { background:rgba(57,135,229,0.58); color:#fff; }
+.mx td.m4 { background:rgba(57,135,229,0.88); color:#fff; font-weight:700; }
+.mx-legend { display:flex; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--text2); margin:4px 0 12px; }
+.mx-legend span { display:inline-flex; align-items:center; gap:6px; }
+.mx-legend i { width:14px; height:14px; border-radius:4px; display:inline-block; }
+.kv { display:flex; justify-content:space-between; gap:10px; font-size:15px; padding:5px 0; }
+.kv span:last-child { color:var(--text2); text-align:right; }
+.kv b { color:#e0a640; }
 .dealer-tag { text-align:center; font-size:15px; color:var(--text2); margin:0 0 14px; }
 .dealer-tag b { color:var(--text); }
 .dealer-line { text-align:center; margin:0 0 12px; }
@@ -426,7 +481,7 @@ button.mu-row:active { background:var(--surface2); }
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.14.1';
+const APP_VERSION = '1.15.0';
 const UK = {
  "нажмите на карточку — откроется страница игрока, где каждая цифра нажимается и показывает свои раздачи.": "натисніть на картку — відкриється сторінка гравця, де кожна цифра натискається і показує свої роздачі.",
  "каждая строка и каждая пилюля нажимаются — откроются именно эти раздачи, сгруппированные по партиям.": "кожен рядок і кожна пігулка натискаються — відкриються саме ці роздачі, згруповані за партіями.",
@@ -740,7 +795,79 @@ const UK = {
  "Да": "Так",
  "До": "До",
  "из": "із",
- "Удалить последний раунд": "Видалити останній раунд"
+ "Удалить последний раунд": "Видалити останній раунд",
+ "зелёное число — сколько лыж сделала эта пара: соперники набрали меньше 13 очков за раздачу и получили −100.": "зелене число — скільки лиж зробила ця пара: суперники набрали менше 13 очок за роздачу й отримали −100.",
+ "красное число — сколько лыж получила эта пара, то есть сколько раз −100 записали ей.": "червоне число — скільки лиж отримала ця пара, тобто скільки разів −100 записали їй.",
+ "зелёное число — сколько лыж сделала пара игрока: соперники набрали меньше 13 очков за раздачу и получили −100.": "зелене число — скільки лиж зробила пара гравця: суперники набрали менше 13 очок за роздачу й отримали −100.",
+ "красное число — сколько лыж получила пара игрока, то есть сколько раз −100 записали ей. Если лыж не было ни в одну сторону, этой части строки нет вовсе.": "червоне число — скільки лиж отримала пара гравця, тобто скільки разів −100 записали їй. Якщо лиж не було в жоден бік, цієї частини рядка немає взагалі.",
+ "Лыжи сделала пара": "Лижі зробила пара",
+ "Лыжи": "Лижі",
+ "Лыжи получила пара": "Лижі отримала пара",
+ "полученные лыжи": "отримані лижі",
+ "сделанные лыжи": "зроблені лижі",
+ "«Все игроки» — вся история; «За столом» — только пары из тех, кто отмечен на экране «Вечер». Цифры в обоих режимах за всю историю. Нажмите на строку — откроются все партии этой пары.": "«Усі гравці» — уся історія; «За столом» — лише пари з тих, хто позначений на екрані «Вечір». Цифри в обох режимах за всю історію. Натисніть на рядок — відкриються всі партії цієї пари.",
+ "на пересечении строки и столбца — сколько партий эти двое сыграли вместе. У каждой пары одна клетка, поэтому заполнен только треугольник под диагональю.": "на перетині рядка і стовпця — скільки партій ці двоє зіграли разом. У кожної пари одна клітинка, тому заповнений лише трикутник під діагоналлю.",
+ "чем насыщеннее синий, тем больше партий вместе — шкала под матрицей. В режиме «За столом» отсутствующие пропадают, порядок остальных не меняется. Нажмите на клетку — откроются партии этой пары.": "що насиченіший синій, то більше партій разом — шкала під матрицею. У режимі «За столом» відсутні зникають, порядок решти не змінюється. Натисніть на клітинку — відкриються партії цієї пари.",
+ "винрейт пары: 5 побед из 9 партий — 56%. «А + Б» и «Б + А» — одна и та же пара, у неё одна строка.": "вінрейт пари: 5 перемог із 9 партій — 56%. «А + Б» і «Б + А» — та сама пара, у неї один рядок.",
+ "жёлтое число — две партии или меньше: эта пара почти не играла вместе.": "жовте число — дві партії або менше: ця пара майже не грала разом.",
+ "двое за столом, но вместе ещё не играли. Такие строки есть только в режиме «За столом».": "двоє за столом, але разом ще не грали. Такі рядки є лише в режимі «За столом».",
+ "жёлтый ноль — ещё ни разу не играли вместе.": "жовтий нуль — ще жодного разу не грали разом.",
+ "Игрок А + Игрок Б": "Гравець А + Гравець Б",
+ "Игрок А + Игрок В": "Гравець А + Гравець В",
+ "Игрок Б + Игрок В": "Гравець Б + Гравець В",
+ "Игрок А": "Гравець А",
+ "Игрок Б": "Гравець Б",
+ "Игрок В": "Гравець В",
+ "Только пары из тех, кто сейчас за столом (состав с экрана «Вечер»), вместе с парами, которые ещё не играли. Цифры за всю историю.": "Лише пари з тих, хто зараз за столом (склад з екрана «Вечір»), разом з парами, що ще не грали. Цифри за всю історію.",
+ "Отметьте на экране «Вечер», кто за столом, — тогда здесь останутся только их пары.": "Позначте на екрані «Вечір», хто за столом, — тоді тут залишаться лише їхні пари.",
+ "Играют те, кто сегодня сыграл меньше всех; из них складываются пары, которые реже всего играли вместе за всю историю.": "Грають ті, хто сьогодні зіграв найменше; з них складаються пари, що найрідше грали разом за всю історію.",
+ "Играют те, кто сегодня сыграл меньше всех; кто с кем в паре, решает жребий. Удобно, когда у новичка мало игр и иначе он попадал бы в каждое предложение.": "Грають ті, хто сьогодні зіграв найменше; хто з ким у парі, вирішує жереб. Зручно, коли новачок має мало ігор і інакше потрапляв би в кожну пропозицію.",
+ "«Начать партию» заполнит места в новой игре — их ещё можно поменять вручную.": "«Почати партію» заповнить місця в новій грі — їх ще можна поміняти вручну.",
+ "Каждая пара один раз: «А + Б» и «Б + А» — одна и та же пара. Жёлтый ноль — ещё не играли вместе. Нажмите на клетку — откроются партии пары.": "Кожну пару показано однією клітинкою: «А + Б» і «Б + А» — та сама пара. Жовтий нуль — ще не грали разом. Натисніть на клітинку — відкриються партії пари.",
+ "Доля партий с главным партнёром от всех партий игрока: видно, кто «прирос» к одной паре.": "Частка партій з головним партнером від усіх партій гравця: видно, хто «приріс» до однієї пари.",
+ "Состав меняется в любой момент вечера: нажмите кнопку справа.": "Склад змінюється будь-коли за вечір: натисніть кнопку праворуч.",
+ "Отметки присутствия сбросятся. Партии и статистика останутся.": "Позначки присутності скинуться. Партії й статистика залишаться.",
+ "За столом меньше 4 игроков — подбирать не из кого.": "За столом менше 4 гравців — нема з кого підбирати.",
+ "Вся история, все игроки.": "Уся історія, усі гравці.",
+ "Отметьте, кто за столом": "Позначте, хто за столом",
+ "Кто реже играл вместе": "Хто рідше грав разом",
+ "ещё не играли вместе": "ще не грали разом",
+ "Ещё не играли или почти": "Ще не грали або майже",
+ "Сколько партий вместе": "Скільки партій разом",
+ "Перебросить жребий": "Перекинути жереб",
+ "Как составлять пары": "Як формувати пари",
+ "Постоянный партнёр": "Постійний партнер",
+ "Следующая партия": "Наступна партія",
+ "Закончить вечер": "Завершити вечір",
+ "сыграли вместе": "грали разом",
+ "сегодня не было": "сьогодні не було",
+ "сначала редкие": "спершу рідші",
+ "Другой вариант": "Інший варіант",
+ "Журнал вечера": "Журнал вечора",
+ "Кто за столом": "Хто за столом",
+ "Начать партию": "Почати партію",
+ "чаще всего с": "найчастіше з",
+ "ещё не играли": "ще не грали",
+ "ещё не играл": "ще не грав",
+ "по винрейту": "за вінрейтом",
+ "Новый игрок": "Новий гравець",
+ "за столом с": "за столом з",
+ "Все игроки": "Усі гравці",
+ "начало в": "початок о",
+ "Отдыхают": "Відпочивають",
+ "Случайно": "Випадково",
+ "Сортировка": "Сортування",
+ "Матрица": "Матриця",
+ "сегодня": "сьогодні",
+ "Пришёл": "Прийшов",
+ "пришёл": "прийшов",
+ "ушёл в": "пішов о",
+ "в паре": "у парі",
+ "ни одной": "жодної",
+ "никто": "ніхто",
+ "Вечер": "Вечір",
+ "Ушёл": "Пішов",
+ "ушёл": "пішов"
 };
 const LANG_KEY = 'deberc.lang';
 let lang = (() => { try { return localStorage.getItem(LANG_KEY) === 'uk' ? 'uk' : 'ru'; } catch { return 'ru'; } })();
@@ -1176,6 +1303,69 @@ function runSelfTest() {
     ['минус не мешает победе', detectWinner([-100, 1015], 1010), 1]
   ];
   w.forEach(([name, got, want]) => results.push({ case: name, pass: got === want, got: String(got), want: String(want) }));
+  const saved = { data, pairsScope, pairsView, pairsSort, evAlt, evRand, storeLocked };
+  storeLocked = true;
+  const chk = (name, got, want) => results.push({ case: name, pass: String(got) === String(want), got: String(got), want: String(want) });
+  try {
+    const ago = m => new Date(Date.now() - m * 60000).toISOString();
+    const pl = ['a', 'b', 'c', 'd', 'e'].map((id, i) => ({ id, name: ['Аня', 'Боря', 'Вова', 'Гена', 'Дима'][i], createdAt: ago(9999), archived: false }));
+    const g1 = { id: 'g1', status: 'finished', createdAt: ago(30), finishedAt: ago(20), target: 1010, winnerTeam: 0,
+      teams: [['a', 'b'], ['c', 'd']], firstDealerId: 'a', rounds: [{ id: 'r1', ...rd('a', [156, 6], DR(), 1) }] };
+    const g2 = { id: 'g2', status: 'finished', createdAt: ago(600), finishedAt: ago(590), target: 1010, winnerTeam: 1,
+      teams: [['b', 'a'], ['c', 'e']], firstDealerId: 'b', rounds: [{ id: 'r2', ...rd('c', [100, 62], DR(), 1) }] };
+    const ev = (pid, inn, m) => ({ t: ago(m), pid, in: inn });
+    data = { ...defaults(), players: pl, games: [g1, g2],
+      evening: { startedAt: ago(60), log: [ev('a', true, 60), ev('b', true, 60), ev('c', true, 55), ev('d', true, 50), ev('e', true, 45), ev('e', false, 40)] } };
+    const { P: SP, PAIR: SPR } = computeStats();
+    chk('пары: А+Б и Б+А — одна пара, партий', SPR['a|b'].games, 2);
+    chk('пары: победы пары а+б', SPR['a|b'].wins, 1);
+    chk('пары: ключ не зависит от порядка', pairKey('b', 'a'), 'a|b');
+    chk('лыжи пары: сделала', SPR['a|b'].lzMade, 1);
+    chk('лыжи пары: получила', SPR['c|d'].lzGot + '/' + SPR['c|d'].lzMade, '1/0');
+    chk('лыжи игрока: сделал / получил', SP.a.lyzhasMade + '/' + SP.a.lyzhas, '1/0');
+    chk('лыжи игрока соперника', SP.d.lyzhasMade + '/' + SP.d.lyzhas, '0/1');
+    chk('фильтр: сделанные лыжи', matchFlt('lyzhasMade', ['b'], [g1, g2]).total, 1);
+    chk('фильтр: полученные лыжи', matchFlt('lyzhas', ['c'], [g1, g2]).total, 1);
+    chk('вечер: присутствуют', presentIds().join(','), 'a,b,c,d');
+    chk('вечер: ушедший отмечен', presence().e.here + '/' + !!presence().e.leftAt, 'false/true');
+    chk('вечер: партии за вечер', [gamesTonight().a, gamesTonight().e || 0].join('/'), '1/0');
+    markPresence('e', true);
+    chk('вечер: вернулся', presentIds().length, 5);
+    data.settings.pairMode = 'rare';
+    evAlt = 0; evRand = null;
+    const sg = suggestNext();
+    chk('подбор «реже»: играет тот, кто сегодня не играл', sg.four.includes('e'), true);
+    chk('подбор «реже»: не ставит самую частую пару', [pairKey(...sg.a), pairKey(...sg.b)].includes('a|b'), false);
+    chk('подбор: один отдыхает', sg.rest.length, 1);
+    data.settings.pairMode = 'random';
+    let okRnd = true;
+    for (let i = 0; i < 20; i++) {
+      evRand = null;
+      const r = suggestNext();
+      const all = r.a.concat(r.b);
+      if (!r.four.includes('e') || new Set(all).size !== 4 || r.rest.length !== 1) okRnd = false;
+    }
+    chk('подбор «случайно»: 4 разных, кто не играл — в игре', okRnd, true);
+    pairsScope = 'here'; pairsView = 'list';
+    chk('пары «за столом»: все сочетания присутствующих', (pairsTabHtml(SPR).match(/<tr/g) || []).length - 1, 10);
+    chk('пары «за столом»: показаны не игравшие', pairsTabHtml(SPR).includes('ещё не играли'), true);
+    const rowsOf = () => [...pairsTabHtml(SPR).matchAll(/<th scope="row">(.*?)<\/th>/g)].map(m => m[1]);
+    pairsView = 'matrix'; pairsScope = 'all';
+    const allOrder = rowsOf();
+    markPresence('b', false);
+    pairsScope = 'here';
+    const hereOrder = rowsOf();
+    chk('матрица: отсутствующий пропал', hereOrder.includes('Боря'), false);
+    chk('матрица: порядок остальных не меняется', hereOrder.join(','), allOrder.filter(n => hereOrder.includes(n)).join(','));
+    chk('матрица: полные имена', allOrder.includes('Аня'), true);
+    data.evening.log.forEach(x => { x.t = ago(60 * 20); });
+    data.evening.startedAt = ago(60 * 20);
+    chk('вечер: старый вечер не считается', presentIds().length, 0);
+  } catch (e) {
+    results.push({ case: 'новые проверки упали', pass: false, got: String(e), want: '' });
+  } finally {
+    ({ data, pairsScope, pairsView, pairsSort, evAlt, evRand, storeLocked } = saved);
+  }
   console.table(results);
   return results.every(r => r.pass) ? 'SELF-TEST OK (' + results.length + ')' : 'SELF-TEST FAILED';
 }
@@ -1328,6 +1518,7 @@ function renderHome() {
     ${keyNagHtml()}
     ${backupNagHtml()}
     ${cont}
+    ${eveningCardHtml()}
     <button class="bigbtn primary" data-action="goNew">Новая игра</button>
     <div class="home-grid">
       <button class="tile" data-action="nav" data-to="history"><span class="ti">🗂</span>История</button>
@@ -1340,7 +1531,9 @@ function renderHome() {
 
 function renderNew() {
   if (!NG) NG = { slots: [null, null, null, null], target: String(data.settings.defaultTarget) };
-  const roster = data.players.filter(p => !p.archived && !NG.slots.includes(p.id));
+  const pm = presence();
+  const roster = data.players.filter(p => !p.archived && !NG.slots.includes(p.id))
+    .sort((a, b) => (pm[b.id]?.here ? 1 : 0) - (pm[a.id]?.here ? 1 : 0));
   const slot = i => {
     const pid = NG.slots[i];
     return pid
@@ -1349,11 +1542,12 @@ function renderNew() {
   };
   const ready = NG.slots.every(Boolean) && parseInt(NG.target, 10) >= 50;
   return header('Новая игра', 'home') + `<div class="content">
+    ${eveningCardHtml()}
     <div class="team-box"><div class="tb-title"><span class="dot d0"></span>Пара 1</div><div class="slots">${slot(0)}${slot(1)}</div></div>
     <div class="team-box tb1"><div class="tb-title"><span class="dot d1"></span>Пара 2</div><div class="slots">${slot(2)}${slot(3)}</div></div>
     <div class="sec"><div class="sec-title">Игроки — нажмите, чтобы посадить</div>
       <div class="chips">
-        ${roster.map(p => `<button class="chip" data-action="pickPlayer" data-pid="${p.id}">${esc(p.name)}</button>`).join('')}
+        ${roster.map(p => `<button class="chip${pm[p.id]?.here ? ' here' : ''}" data-action="pickPlayer" data-pid="${p.id}">${esc(p.name)}</button>`).join('')}
         <button class="chip add" data-action="addPlayerNew">+ Добавить</button>
       </div>
       ${!data.players.filter(p => !p.archived).length ? '<div class="empty">Добавьте игроков, чтобы начать</div>' : ''}
@@ -1550,7 +1744,7 @@ function streaks(seq) {
 function emptyPlayerStats() {
   return {
     games: 0, wins: 0, seq: [], hands: 0, deals: 0,
-    calls: 0, callWins: 0, batons: 0, lyzhas: 0,
+    calls: 0, callWins: 0, batons: 0, lyzhas: 0, lyzhasMade: 0,
     suits: { s: 0, c: 0, h: 0, d: 0 },
     circle: { first: { n: 0, ok: 0 }, second: { n: 0, ok: 0 }, left: { n: 0, ok: 0 } },
     duty: { own: { n: 0, ok: 0 }, foreign: { n: 0, ok: 0 } },
@@ -1574,7 +1768,7 @@ function computeStats() {
         const pr = s.partners[mate] ??= { games: 0, wins: 0 };
         pr.games++; if (win) pr.wins++;
       });
-      const pk = PAIR[keys[ti]] ??= { key: keys[ti], games: 0, wins: 0 };
+      const pk = PAIR[keys[ti]] ??= { key: keys[ti], games: 0, wins: 0, lzMade: 0, lzGot: 0 };
       pk.games++; if (win) pk.wins++;
     }
     const mk = keys.slice().sort().join('~');
@@ -1601,7 +1795,12 @@ function computeStats() {
           if (!callFailed(row)) ps.duty[duty].ok++;
         }
       }
-      if (row.lyzha !== null) g.teams[row.lyzha].forEach(pid => { if (P[pid]) P[pid].lyzhas++; });
+      if (row.lyzha !== null) {
+        g.teams[row.lyzha].forEach(pid => { if (P[pid]) P[pid].lyzhas++; });
+        g.teams[1 - row.lyzha].forEach(pid => { if (P[pid]) P[pid].lyzhasMade++; });
+        PAIR[keys[row.lyzha]].lzGot++;
+        PAIR[keys[1 - row.lyzha]].lzMade++;
+      }
       if (callCircle(r)) phasedHands++;
       const dealer = dealerForRound(g, idx);
       if (dealer && P[dealer]) P[dealer].deals++;
@@ -1662,14 +1861,237 @@ function plural(n, one, few, many) {
 const nGames = n => `${n} ${plural(n, 'игра', 'игры', 'игр')}`;
 const nWins = n => `${n} ${plural(n, 'победа', 'победы', 'побед')}`;
 const nCalls = n => `${n} ${plural(n, 'заказ', 'заказа', 'заказов')}`;
+const lzPair = (made, got, cm = '', cg = '') => `${cm}<b class="lz-m">${made}</b> / ${cg}<b class="lz-g">${got}</b>`;
 function playerCardHtml(pid, s) {
   const st = streaks(s.seq);
   return `<button class="pcard" data-action="nav" data-to="player/${pid}">
     <div class="pc-top"><span class="pc-name">${esc(playerName(pid))}</span><span class="pc-meta">${nGames(s.games)} · ${nWins(s.wins)}</span></div>
     ${wrHtml(pct(s.wins, s.games), s.wins + '/' + s.games)}
-    <div class="pc-sub">заказы ${s.calls ? frac(s.callWins, s.calls) : 0} · батоны ${s.batons}${s.lyzhas ? ' · лыжи ' + s.lyzhas : ''} · серия ${st.cur} / ${st.best}</div>
+    <div class="pc-sub">заказы ${s.calls ? frac(s.callWins, s.calls) : 0} · батоны ${s.batons}${s.lyzhas || s.lyzhasMade ? ` · лыжи ${lzPair(s.lyzhasMade, s.lyzhas)}` : ''} · серия ${st.cur} / ${st.best}</div>
   </button>`;
 }
+const EVENING_TTL = 16 * 3600 * 1000;
+let pairsScope = (() => { try { return localStorage.getItem('deberc.pairsScope') === 'here' ? 'here' : 'all'; } catch { return 'all'; } })();
+let pairsSort = 'wr';
+let pairsView = 'list';
+let evAlt = 0;
+let evRand = null;
+const pairKey = (a, b) => [a, b].sort().join('|');
+const hhmm = iso => { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function curEvening() {
+  const e = data.evening;
+  if (!e || !e.startedAt || !Array.isArray(e.log)) return null;
+  const last = e.log.length ? e.log[e.log.length - 1].t : e.startedAt;
+  return Date.now() - new Date(last).getTime() > EVENING_TTL ? null : e;
+}
+function presence() {
+  const e = curEvening();
+  const m = {};
+  if (!e) return m;
+  for (const x of e.log) {
+    const s = m[x.pid] ??= { here: false, since: null, leftAt: null };
+    if (x.in) { if (!s.here) s.since = x.t; s.here = true; s.leftAt = null; }
+    else { s.here = false; s.leftAt = x.t; }
+  }
+  return m;
+}
+function presentIds() {
+  const m = presence();
+  return data.players.filter(p => !p.archived && m[p.id]?.here).map(p => p.id);
+}
+function gamesTonight() {
+  const e = curEvening();
+  const c = {};
+  if (!e) return c;
+  data.games.filter(g => g.createdAt >= e.startedAt).forEach(g => g.teams.flat().forEach(pid => { c[pid] = (c[pid] || 0) + 1; }));
+  return c;
+}
+function pairGames() {
+  const c = {};
+  finishedGames().forEach(g => g.teams.forEach(t => { const k = pairKey(t[0], t[1]); c[k] = (c[k] || 0) + 1; }));
+  return c;
+}
+function markPresence(pid, isIn) {
+  let e = curEvening();
+  if (!e) e = data.evening = { startedAt: nowIso(), log: [] };
+  e.log.push({ t: nowIso(), pid, in: isIn });
+  evAlt = 0;
+  evRand = null;
+  save();
+}
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function suggestNext() {
+  const pres = presentIds();
+  if (pres.length < 4) return null;
+  const T = gamesTonight();
+  const t = id => T[id] || 0;
+  const mode = data.settings.pairMode === 'random' ? 'random' : 'rare';
+  if (mode === 'random') {
+    if (evRand && evRand.four.every(id => pres.includes(id))) return { ...evRand, rest: pres.filter(id => !evRand.four.includes(id)) };
+    const four = shuffle(shuffle(pres.slice()).sort((a, b) => t(a) - t(b)).slice(0, 4));
+    evRand = { four, a: four.slice(0, 2), b: four.slice(2, 4) };
+    return { ...evRand, rest: pres.filter(id => !four.includes(id)) };
+  }
+  const PG = pairGames();
+  const pg = p => PG[pairKey(p[0], p[1])] || 0;
+  const opts = [];
+  const n = pres.length;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) for (let l = k + 1; l < n; l++) {
+    const q = [pres[i], pres[j], pres[k], pres[l]];
+    const played = q.reduce((s, id) => s + t(id), 0);
+    [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]].forEach(([x, y]) => {
+      const a = [q[x[0]], q[x[1]]], b = [q[y[0]], q[y[1]]];
+      opts.push({ sc: played * 10000 + pg(a) + pg(b), a, b, four: q });
+    });
+  }
+  opts.sort((x, y) => x.sc - y.sc);
+  const o = opts[evAlt % Math.min(6, opts.length)];
+  return { ...o, rest: pres.filter(id => !o.four.includes(id)) };
+}
+function eveningCardHtml() {
+  const pres = presentIds();
+  return `<button class="ev-card" data-action="nav" data-to="evening">
+    <span style="font-size:24px">🌙</span>
+    <span style="flex:1"><div class="ev-t">Вечер</div><div class="ev-s">${pres.length ? 'За столом: ' + pres.map(id => esc(playerName(id))).join(', ') : 'Отметьте, кто за столом'}</div></span>
+    <span class="go">›</span>
+  </button>`;
+}
+function renderEvening() {
+  const e = curEvening();
+  const pm = presence();
+  const T = gamesTonight();
+  const players = data.players.filter(p => !p.archived)
+    .sort((a, b) => (pm[b.id]?.here ? 2 : pm[b.id] ? 1 : 0) - (pm[a.id]?.here ? 2 : pm[a.id] ? 1 : 0));
+  const pres = players.filter(p => pm[p.id]?.here);
+  const nT = id => T[id] ? `${T[id]} ${plural(T[id], 'партия', 'партии', 'партий')} сегодня` : 'ещё не играл';
+  const rows = players.map(p => {
+    const s = pm[p.id];
+    const on = !!s?.here;
+    const sub = on ? `за столом с ${hhmm(s.since)} · ${nT(p.id)}` : s ? `ушёл в ${hhmm(s.leftAt)} · ${nT(p.id)}` : 'сегодня не было';
+    return `<div class="ev-row">
+      <span class="ev-dot${on ? ' on' : ''}" aria-hidden="true"></span>
+      <div style="min-width:0"><div class="ev-name${on ? '' : ' off'}">${esc(p.name)}</div><div class="ev-sub">${sub}</div></div>
+      <button class="ev-btn ${on ? 'go-out' : 'go-in'}" data-action="evToggle" data-pid="${p.id}">${on ? 'Ушёл' : 'Пришёл'}</button>
+    </div>`;
+  }).join('');
+  const mode = data.settings.pairMode === 'random' ? 'random' : 'rare';
+  const sg = suggestNext();
+  const PG = pairGames();
+  const note = p => { const g = PG[pairKey(p[0], p[1])] || 0; return g ? `сыграли вместе: ${g}` : 'ещё не играли вместе'; };
+  const names = p => p.map(id => esc(playerName(id))).join(' + ');
+  const sugHtml = sg ? `<div class="sug">
+      <div class="s0"><div class="sl">ПАРА 1</div><div class="sn">${names(sg.a)}</div><div class="sx">${note(sg.a)}</div></div>
+      <div class="s1"><div class="sl">ПАРА 2</div><div class="sn">${names(sg.b)}</div><div class="sx">${note(sg.b)}</div></div>
+    </div>
+    <div class="ev-sub">Отдыхают: <b style="color:var(--text)">${sg.rest.length ? sg.rest.map(id => esc(playerName(id))).join(', ') : 'никто'}</b></div>
+    <div class="btn-row">
+      <button class="btn primary" data-action="evStart">Начать партию</button>
+      <button class="btn" data-action="evNext">${mode === 'random' ? 'Перебросить жребий' : 'Другой вариант'}</button>
+    </div>
+    <div class="hint">«Начать партию» заполнит места в новой игре — их ещё можно поменять вручную.</div>`
+    : '<div class="hint" style="margin-top:12px">За столом меньше 4 игроков — подбирать не из кого.</div>';
+  const log = e ? e.log.slice().reverse().map(x => `<div class="ev-log"><span>${hhmm(x.t)}</span><span>${esc(playerName(x.pid))} ${x.in ? 'пришёл' : 'ушёл'}</span></div>`).join('') : '';
+  const dateStr = new Date(e ? e.startedAt : Date.now()).toLocaleDateString(lang === 'uk' ? 'uk-UA' : 'ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  return header('Вечер', 'home') + `<div class="content">
+    <div class="hint" style="margin:0 2px 4px">${esc(dateStr)}${e ? ' · начало в ' + hhmm(e.startedAt) : ''}. Состав меняется в любой момент вечера: нажмите кнопку справа.</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><b>Кто за столом</b><span class="ev-sub">${pres.length} / ${players.length}</span></div>
+      ${rows || '<div class="empty" style="padding:20px">Добавьте игроков</div>'}
+      <button class="ev-add" data-action="evAddPlayer">+ Новый игрок</button>
+    </div>
+    <div class="card" style="background:var(--surface2)">
+      <b>Следующая партия</b>
+      <div class="sec-title" style="margin:12px 0 6px">Как составлять пары</div>
+      <div class="seg" role="radiogroup">
+        <button role="radio" aria-checked="${mode === 'rare'}" class="${mode === 'rare' ? 'sel' : ''}" data-action="evMode" data-m="rare">Кто реже играл вместе</button>
+        <button role="radio" aria-checked="${mode === 'random'}" class="${mode === 'random' ? 'sel' : ''}" data-action="evMode" data-m="random">Случайно</button>
+      </div>
+      <div class="hint">${mode === 'random' ? 'Играют те, кто сегодня сыграл меньше всех; кто с кем в паре, решает жребий. Удобно, когда у новичка мало игр и иначе он попадал бы в каждое предложение.' : 'Играют те, кто сегодня сыграл меньше всех; из них складываются пары, которые реже всего играли вместе за всю историю.'}</div>
+      ${sugHtml}
+    </div>
+    ${log ? `<div class="card"><b>Журнал вечера</b><div style="margin-top:8px">${log}</div></div>` : ''}
+    ${e ? '<button class="btn ghost" style="width:100%" data-action="evEnd">Закончить вечер</button>' : ''}
+  </div>`;
+}
+function abbr(name, taken) {
+  const w = name.trim().split(/\s+/);
+  let a = w.length > 1 ? (w[0][0] + w[1][0]).toUpperCase() : name.slice(0, 2);
+  if (taken.has(a)) a = name.slice(0, 3);
+  taken.add(a);
+  return a;
+}
+function pairsTabHtml(PAIR) {
+  const pres = presentIds();
+  const here = pairsScope === 'here';
+  const seg = `<div class="seg" role="radiogroup" aria-label="Чьи пары показывать">
+      <button role="radio" aria-checked="${!here}" class="${here ? '' : 'sel'}" data-action="pairsScope" data-s="all">Все игроки</button>
+      <button role="radio" aria-checked="${here}" class="${here ? 'sel' : ''}" data-action="pairsScope" data-s="here">За столом · ${pres.length}</button>
+    </div>
+    <div class="hint">${here ? 'Только пары из тех, кто сейчас за столом (состав с экрана «Вечер»), вместе с парами, которые ещё не играли. Цифры за всю историю.' : 'Вся история, все игроки.'}</div>`;
+  const ctl = `<div class="ctl-row">
+      ${pairsView === 'list' ? `<span class="ctl-lbl">Сортировка:</span>
+      <button class="chip ${pairsSort === 'wr' ? 'sel' : ''}" data-action="pairsSort" data-s="wr">по винрейту</button>
+      <button class="chip ${pairsSort === 'rare' ? 'sel' : ''}" data-action="pairsSort" data-s="rare">сначала редкие</button>` : ''}
+      <button class="chip" style="margin-left:auto" data-action="pairsView">${pairsView === 'list' ? 'Матрица ›' : '‹ Список'}</button>
+    </div>`;
+  if (here && pres.length < 2) {
+    return seg + `<div class="card notice" style="margin-top:12px"><div>Отметьте на экране «Вечер», кто за столом, — тогда здесь останутся только их пары.</div></div>
+      <button class="btn primary" style="width:100%" data-action="nav" data-to="evening">Вечер</button>`;
+  }
+  let list;
+  if (here) {
+    list = [];
+    for (let i = 0; i < pres.length; i++) for (let j = i + 1; j < pres.length; j++) {
+      const k = pairKey(pres[i], pres[j]);
+      list.push(PAIR[k] || { key: k, games: 0, wins: 0, lzMade: 0, lzGot: 0 });
+    }
+  } else list = Object.values(PAIR);
+  if (pairsView === 'list') {
+    list.sort(pairsSort === 'rare'
+      ? (a, b) => a.games - b.games || pairLabel(a.key).localeCompare(pairLabel(b.key))
+      : (a, b) => (b.games ? 1 : 0) - (a.games ? 1 : 0) || pct(b.wins, b.games) - pct(a.wins, a.games) || b.games - a.games);
+    const rows = list.map(s => s.games
+      ? `<tr data-action="flt" data-f="pair/${s.key.split('|').join('~')}" data-from="s"><td class="pname">${esc(pairLabel(s.key))}<span class="go">›</span></td><td${s.games <= 2 ? ' class="few"' : ''}>${s.games}</td><td>${s.wins}</td><td>${wrHtml(pct(s.wins, s.games), s.wins + '/' + s.games)}</td><td>${lzPair(s.lzMade, s.lzGot)}</td></tr>`
+      : `<tr><td class="pname">${esc(pairLabel(s.key))}</td><td class="few" colspan="4">ещё не играли</td></tr>`).join('');
+    return seg + ctl + `<div class="stat-scroll"><table class="stat-table" style="min-width:480px">
+      <thead><tr><th>Пара</th><th>Игры</th><th>Победы</th><th>Винрейт</th><th>Лыжи</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }
+  const tot = {};
+  Object.values(PAIR).forEach(s => s.key.split('|').forEach(id => { tot[id] = (tot[id] || 0) + s.games; }));
+  const order = Object.keys(tot).filter(playerById).sort((a, b) => tot[b] - tot[a]);
+  const ids = here
+    ? order.filter(id => pres.includes(id)).concat(pres.filter(id => !order.includes(id)))
+    : order;
+  const nm = ids.map(id => esc(playerName(id)));
+  const g = (a, b) => (PAIR[pairKey(a, b)] || { games: 0 }).games;
+  const bucket = n => n === 0 ? 'm0' : n <= 2 ? 'm1' : n <= 9 ? 'm2' : n <= 24 ? 'm3' : 'm4';
+  const head = `<tr><th></th>${nm.map(n => `<th scope="col"><span>${n}</span></th>`).join('')}</tr>`;
+  const body = ids.map((r, i) => `<tr><th scope="row">${nm[i]}</th>${ids.map((c, j) => {
+    if (j === i) return '<td class="dg">·</td>';
+    if (j > i) return '<td></td>';
+    const n = g(r, c);
+    return n ? `<td class="${bucket(n)}" data-action="flt" data-f="pair/${pairKey(r, c).split('|').join('~')}" data-from="s" style="cursor:pointer">${n}</td>` : '<td class="m0">0</td>';
+  }).join('')}</tr>`).join('');
+  const legend = `<div class="mx-legend">${[['m0', '0'], ['m1', '1–2'], ['m2', '3–9'], ['m3', '10–24'], ['m4', '25+']].map(([c, l]) => `<span><i class="${c}" style="background:${{ m0: 'var(--surface);border:1px solid #e0a640', m1: 'rgba(57,135,229,0.16)', m2: 'rgba(57,135,229,0.34)', m3: 'rgba(57,135,229,0.58)', m4: 'rgba(57,135,229,0.88)' }[c]}"></i>${l}</span>`).join('')}</div>`;
+  const rare = [];
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const n = g(ids[i], ids[j]); if (n <= 1) rare.push([ids[i], ids[j], n]); }
+  rare.sort((a, b) => a[2] - b[2]);
+  const rareHtml = rare.length ? `<div class="card"><b>Ещё не играли или почти</b><div style="margin-top:6px">${rare.slice(0, 12).map(([a, b, n]) =>
+    `<div class="kv"><span>${esc(playerName(a))} + ${esc(playerName(b))}</span><b>${n ? '1 партия' : 'ни одной'}</b></div>`).join('')}</div></div>` : '';
+  const mates = ids.map(id => {
+    let tot = 0, best = null, bestN = 0;
+    ids.forEach(o => { if (o === id) return; const n = g(id, o); tot += n; if (n > bestN) { bestN = n; best = o; } });
+    return { id, tot, best, share: tot ? Math.round(bestN / tot * 100) : 0 };
+  }).filter(x => x.best).sort((a, b) => b.share - a.share);
+  const matesHtml = mates.length ? `<div class="card"><b>Постоянный партнёр</b>
+    <div class="hint" style="margin:4px 0 6px">Доля партий с главным партнёром от всех партий игрока: видно, кто «прирос» к одной паре.</div>
+    ${mates.map(x => `<div class="kv"><span>${esc(playerName(x.id))}</span><span>${x.tot} в паре · чаще всего с ${esc(playerName(x.best))} ${x.share}%</span></div>`).join('')}</div>` : '';
+  return seg + ctl + `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><b>Сколько партий вместе</b></div>
+    <div class="hint">Каждая пара один раз: «А + Б» и «Б + А» — одна и та же пара. Жёлтый ноль — ещё не играли вместе. Нажмите на клетку — откроются партии пары.</div>
+    <table class="mx"><colgroup><col class="mx-name"></colgroup><thead>${head}</thead><tbody>${body}</tbody></table>${legend}${rareHtml}${matesHtml}`;
+}
+
 function renderStats() {
   const { P, PAIR, MU, detailedHands, phasedHands, totalHands } = computeStats();
   const TABS = [['players', 'Игроки'], ['calls', 'Заказы'], ['decl', 'Комбинации'], ['pairs', 'Пары'], ['vs', 'Встречи']];
@@ -1684,15 +2106,16 @@ function renderStats() {
     const sample = `<div class="pcard">
       <div class="pc-top"><span class="pc-name">${SAMPLE_NAME}</span><span class="pc-meta">${cal(1)}${nGames(10)} · ${nWins(6)}</span></div>
       <div class="lg-mark">${cal(2)}${wrHtml(60, '6/10')}</div>
-      <div class="pc-sub">заказы ${cal(3)}18/24 75% · батоны ${cal(4)}6 · лыжи ${cal(5)}1 · серия ${cal(6)}2 / 4</div>
+      <div class="pc-sub">заказы ${cal(3)}18/24 75% · батоны ${cal(4)}6 · лыжи ${lzPair(2, 1, cal(5), cal(6))} · серия ${cal(7)}2 / 4</div>
     </div>`;
     body = legendBox(sample, [
       [1, 'сколько завершённых партий сыграно с этим игроком и в скольких из них победила его пара.'],
       [2, 'доля побед: 6 побед из 10 партий — 60%, полоса показывает то же самое.'],
       [3, 'сколько раз игрок сам заказывал козырь и сколько заказов удались: 18 удачных из 24 — 75%.'],
       [4, 'сколько из его собственных заказов ушло в батон: шесть неудачных заказов из 24.'],
-      [5, 'сколько раз его пара получила лыжу и −100. Если лыж не было, этой части строки нет вовсе.'],
-      [6, 'текущая серия побед подряд и лучшая серия за всё время.'],
+      [5, 'зелёное число — сколько лыж сделала пара игрока: соперники набрали меньше 13 очков за раздачу и получили −100.'],
+      [6, 'красное число — сколько лыж получила пара игрока, то есть сколько раз −100 записали ей. Если лыж не было ни в одну сторону, этой части строки нет вовсе.'],
+      [7, 'текущая серия побед подряд и лучшая серия за всё время.'],
       [null, 'нажмите на карточку — откроется страница игрока, где каждая цифра нажимается и показывает свои раздачи.']
     ]) + byWinrate.map(([pid, s]) => playerCardHtml(pid, s)).join('');
   } else if (statsTab === 'calls') {
@@ -1765,21 +2188,32 @@ function renderStats() {
         <span><i class="k-first"></i>терц</span><span><i class="k-own"></i>полтинник</span><span><i class="k-foreign"></i>деберц</span><span><i class="k-left"></i>белла</span>
       </div>${bars}</div>` : ''}`;
   } else if (statsTab === 'pairs') {
-    const rows = Object.values(PAIR)
-      .sort((a, b) => pct(b.wins, b.games) - pct(a.wins, a.games) || b.games - a.games)
-      .map(s => `<tr data-action="flt" data-f="pair/${s.key.split('|').join('~')}" data-from="s"><td class="pname">${esc(pairLabel(s.key))}<span class="go">›</span></td><td>${s.games}</td><td>${s.wins}</td><td>${wrHtml(pct(s.wins, s.games), s.wins + '/' + s.games)}</td></tr>`).join('');
-    const sample = `<div class="stat-scroll"><table class="stat-table" style="min-width:420px">
-      <thead><tr><th>Пара</th><th>Игры</th><th>Победы</th><th>Винрейт</th></tr></thead>
-      <tbody><tr><td class="pname">${SAMPLE_NAME} + Партнёр</td><td>${cal(1)}9</td><td>${cal(2)}5</td>
-        <td>${wrHtml(56, '5/9').replace('class="wrf">', 'class="wrf">' + cal(3))}</td></tr></tbody></table></div>`;
-    body = legendBox(sample, [
+    const listSample = `<div class="stat-scroll"><table class="stat-table" style="min-width:480px">
+      <thead><tr><th>Пара</th><th>Игры</th><th>Победы</th><th>Винрейт</th><th>Лыжи</th></tr></thead>
+      <tbody><tr><td class="pname">Игрок А + Игрок Б</td><td>${cal(1)}9</td><td>${cal(2)}5</td>
+        <td>${wrHtml(56, '5/9').replace('class="wrf">', 'class="wrf">' + cal(3))}</td><td>${lzPair(2, 1, cal(4), cal(5))}</td></tr>
+        <tr><td class="pname">Игрок А + Игрок В</td><td class="few">${cal(6)}2</td><td>1</td><td>${wrHtml(50, '1/2')}</td><td>${lzPair(0, 0)}</td></tr>
+        <tr><td class="pname">Игрок Б + Игрок В</td><td class="few" colspan="4">${cal(7)}ещё не играли</td></tr></tbody></table></div>`;
+    const mxSample = `<table class="mx" style="max-width:260px"><colgroup><col class="mx-name"></colgroup>
+      <thead><tr><th></th><th scope="col"><span>Игрок А</span></th><th scope="col"><span>Игрок Б</span></th><th scope="col"><span>Игрок В</span></th></tr></thead>
+      <tbody><tr><th scope="row">Игрок А</th><td class="dg">·</td><td></td><td></td></tr>
+        <tr><th scope="row">Игрок Б</th><td class="m2">${cal(1)}9</td><td class="dg">·</td><td></td></tr>
+        <tr><th scope="row">Игрок В</th><td class="m1">2</td><td class="m0">${cal(2)}0</td><td class="dg">·</td></tr></tbody></table>`;
+    const notes = pairsView === 'list' ? [
       [1, 'сколько завершённых партий эти двое сыграли вместе, в одной паре.'],
       [2, 'сколько из них выиграли.'],
-      [3, 'винрейт пары: 5 побед из 9 партий — 56%. Пара неупорядоченная — «А + Б» и «Б + А» это одна и та же пара.'],
-      [null, 'нажмите на строку — откроются все партии этой пары.']
-    ]) + `<div class="stat-scroll"><table class="stat-table" style="min-width:420px">
-      <thead><tr><th>Пара</th><th>Игры</th><th>Победы</th><th>Винрейт</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>`;
+      [3, 'винрейт пары: 5 побед из 9 партий — 56%. «А + Б» и «Б + А» — одна и та же пара, у неё одна строка.'],
+      [4, 'зелёное число — сколько лыж сделала эта пара: соперники набрали меньше 13 очков за раздачу и получили −100.'],
+      [5, 'красное число — сколько лыж получила эта пара, то есть сколько раз −100 записали ей.'],
+      [6, 'жёлтое число — две партии или меньше: эта пара почти не играла вместе.'],
+      [7, 'двое за столом, но вместе ещё не играли. Такие строки есть только в режиме «За столом».'],
+      [null, '«Все игроки» — вся история; «За столом» — только пары из тех, кто отмечен на экране «Вечер». Цифры в обоих режимах за всю историю. Нажмите на строку — откроются все партии этой пары.']
+    ] : [
+      [1, 'на пересечении строки и столбца — сколько партий эти двое сыграли вместе. У каждой пары одна клетка, поэтому заполнен только треугольник под диагональю.'],
+      [2, 'жёлтый ноль — ещё ни разу не играли вместе.'],
+      [null, 'чем насыщеннее синий, тем больше партий вместе — шкала под матрицей. В режиме «За столом» отсутствующие пропадают, порядок остальных не меняется. Нажмите на клетку — откроются партии этой пары.']
+    ];
+    body = legendBox(pairsView === 'list' ? listSample : mxSample, notes) + pairsTabHtml(PAIR);
   } else {
     const sample = `<div class="mu-row">
       <div class="mu-names"><span>Пара 1</span><b>${cal(1)}3 : 2</b><span>Пара 2</span></div>
@@ -1836,7 +2270,8 @@ function renderPlayer(pid) {
       ${s.calls ? rowL('Всего заказов', `${s.calls} из ${s.hands} раздач`, `calls/${pid}`) : row('Всего заказов', `0 из ${s.hands} раздач`)}
       ${s.calls ? rowL('Успешных', frac(s.callWins, s.calls), `calls/${pid}`, 'ok') : row('Успешных', '—')}
       ${s.batons ? rowL('Батоны на своём заказе', s.batons, `batons/${pid}`) : row('Батоны на своём заказе', 0)}
-      ${s.lyzhas ? rowL('Лыжи пары', s.lyzhas, `lyzhas/${pid}`) : row('Лыжи пары', 0)}
+      ${s.lyzhasMade ? rowL('Лыжи сделала пара', `<b class="lz-m">${s.lyzhasMade}</b>`, `lyzhasMade/${pid}`) : row('Лыжи сделала пара', '<b class="lz-m">0</b>')}
+      ${s.lyzhas ? rowL('Лыжи получила пара', `<b class="lz-g">${s.lyzhas}</b>`, `lyzhas/${pid}`) : row('Лыжи получила пара', '<b class="lz-g">0</b>')}
       ${s.deals ? rowL('Раздавал', s.deals, `deals/${pid}`) : row('Раздавал', 0)}
       <div class="kinds" style="margin-top:10px">${kindRows}</div>
     </div></div>
@@ -1858,6 +2293,7 @@ const FLT_ROUND = {
   calls: (a, g, row) => row.round.trumpTakerId === a[0],
   batons: (a, g, row) => row.round.trumpTakerId === a[0] && row.baton !== null,
   lyzhas: (a, g, row) => row.lyzha !== null && g.teams[row.lyzha].includes(a[0]),
+  lyzhasMade: (a, g, row) => row.lyzha !== null && g.teams[1 - row.lyzha].includes(a[0]),
   deals: (a, g, row, idx) => dealerForRound(g, idx) === a[0],
   circle: (a, g, row) => row.round.trumpTakerId === a[0] && callCircle(row.round) === a[1],
   duty: (a, g, row, idx) => row.round.trumpTakerId === a[0] && callDuty(g, row.round, idx) === a[1],
@@ -1926,7 +2362,8 @@ function fltTitle(fid, args) {
   switch (fid) {
     case 'calls': return 'заказы';
     case 'batons': return 'батоны';
-    case 'lyzhas': return 'лыжи';
+    case 'lyzhas': return 'полученные лыжи';
+    case 'lyzhasMade': return 'сделанные лыжи';
     case 'deals': return 'раздавал';
     case 'circle': return kindLabel(CIRCLE_KINDS, args[1]);
     case 'duty': return kindLabel(DUTY_KINDS, args[1]);
@@ -2237,6 +2674,7 @@ function render() {
   else if (r.startsWith('flt/')) app.innerHTML = renderFiltered(r.slice(4));
   else if (r === 'stats') app.innerHTML = renderStats();
   else if (r === 'settings') app.innerHTML = renderSettings();
+  else if (r === 'evening') app.innerHTML = renderEvening();
   else { navReplace('#home'); return; }
   localize(app);
   if (r === 'game' || r.startsWith('game-view/')) bindChart();
@@ -2315,6 +2753,38 @@ const ACTIONS = {
     render();
   },
   clearSlot: d => { NG.slots[+d.i] = null; render(); },
+  evToggle: d => { markPresence(d.pid, !presence()[d.pid]?.here); render(); },
+  evAddPlayer: async () => {
+    const p = await addPlayerFlow();
+    if (p) markPresence(p.id, true);
+    render();
+  },
+  evMode: d => { data.settings.pairMode = d.m; evAlt = 0; evRand = null; save(); render(); },
+  evNext: () => { evAlt++; evRand = null; render(); },
+  evStart: async () => {
+    const sg = suggestNext();
+    if (!sg) return;
+    const g = activeGame();
+    if (g) {
+      const ok = await uiConfirm('Незавершённая игра', 'Начать новую можно, только удалив текущую игру. Удалить её без сохранения?', 'Удалить и начать', true);
+      if (!ok) return;
+      data.games = data.games.filter(x => x !== g);
+      save();
+    }
+    NG = { slots: [sg.a[0], sg.a[1], sg.b[0], sg.b[1]], target: String(data.settings.defaultTarget) };
+    evRand = null;
+    nav('new');
+  },
+  evEnd: async () => {
+    const ok = await uiConfirm('Закончить вечер', 'Отметки присутствия сбросятся. Партии и статистика останутся.', 'Закончить');
+    if (!ok) return;
+    data.evening = null;
+    save();
+    render();
+  },
+  pairsScope: d => { pairsScope = d.s; try { localStorage.setItem('deberc.pairsScope', d.s); } catch {} render(); },
+  pairsSort: d => { pairsSort = d.s; render(); },
+  pairsView: () => { pairsView = pairsView === 'list' ? 'matrix' : 'list'; render(); },
   addPlayerNew: async () => {
     const p = await addPlayerFlow();
     if (p) { const i = NG.slots.indexOf(null); if (i !== -1) NG.slots[i] = p.id; }
