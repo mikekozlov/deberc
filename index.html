@@ -186,6 +186,17 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 .m-btns.m-stack { flex-direction:column; }
 .m-btns { flex-wrap:wrap; }
 .m-btns .m-full { flex:1 1 100%; }
+.stat-table.pairs-t { min-width:0; width:100%; table-layout:auto; }
+.stat-table.pairs-t th, .stat-table.pairs-t td { padding:9px 4px; font-size:14px; }
+.pairs-t th:first-child, .pairs-t td:first-child { padding-left:0; }
+.pairs-t td.pname { white-space:normal; line-height:1.3; }
+.pairs-t td:nth-child(n+2), .pairs-t th:nth-child(n+2) { text-align:center; }
+.th-sort { font:inherit; color:inherit; text-transform:inherit; letter-spacing:inherit; padding:6px 2px; min-height:32px; white-space:nowrap; }
+.th-sort.on { color:var(--text); }
+.wr2 { min-width:40px; display:inline-block; }
+.wr2 span { font-size:14px; font-variant-numeric:tabular-nums; }
+.wr2-bar { height:4px; border-radius:2px; background:var(--surface2); margin-top:3px; overflow:hidden; }
+.wr2-bar i { display:block; height:100%; background:var(--t1); }
 .btn.m-alt { background:linear-gradient(135deg,#7c4dff,#b44be0); border-color:transparent; color:#fff; box-shadow:0 4px 14px rgba(150,80,240,0.35); }
 .m-btns.m-stack .btn { width:100%; }
 .btn.danger-ghost { background:transparent; color:var(--danger); }
@@ -490,7 +501,7 @@ button.mu-row:active { background:var(--surface2); }
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.15.9';
+const APP_VERSION = '1.16.1';
 const UK = {
  "нажмите на карточку — откроется страница игрока, где каждая цифра нажимается и показывает свои раздачи.": "натисніть на картку — відкриється сторінка гравця, де кожна цифра натискається і показує свої роздачі.",
  "каждая строка и каждая пилюля нажимаются — откроются именно эти раздачи, сгруппированные по партиям.": "кожен рядок і кожна пігулка натискаються — відкриються саме ці роздачі, згруповані за партіями.",
@@ -806,6 +817,7 @@ const UK = {
  "из": "із",
  "Удалить последний раунд": "Видалити останній раунд",
  "Альтернативный раунд": "Альтернативний раунд",
+ "Нажмите на заголовок «Игры», «Победы», «%» или «Лыжи» — таблица отсортируется по этому столбцу (▼ — от большего к меньшему), повторное нажатие меняет порядок на обратный.": "Натисніть на заголовок «Ігри», «Перемоги», «%» або «Лижі» — таблиця відсортується за цим стовпцем (▼ — від більшого до меншого), повторне натискання змінює порядок на зворотний.",
  "Альтернативная ветка подсчёта": "Альтернативна гілка підрахунку",
  "Вы собираетесь создать альтернативную версию этого раунда — ту, где всё сыграно «как надо было».": "Ви збираєтеся створити альтернативну версію цього раунду — ту, де все зіграно «як треба було».",
  "Это может пересчитать итоговый счёт, переписать историю партии и открыть разлом в пространственно-временном континууме. Отменить последствия будет невозможно.": "Це може перерахувати підсумковий рахунок, переписати історію партії й відкрити розлом у просторово-часовому континуумі. Скасувати наслідки буде неможливо.",
@@ -1331,7 +1343,7 @@ function runSelfTest() {
     ['3 терца = 60', JSON.stringify(S('a', [100, 62], D({ terz: 3 })).totals), JSON.stringify([160, 62])],
     ['терцы двух партнёров складываются: 3 + 1', JSON.stringify(scoreRound(rd('a', [100, 62], DR({ ...D0, terz: 3 }, { ...D0, terz: 1 }), 1), teams).totals), JSON.stringify([180, 62])]
   ].map(([name, got, want]) => ({ case: name, pass: got === want, got, want })));
-  const saved = { data, pairsScope, pairsView, pairsSort, evAlt, evRand, storeLocked };
+  const saved = { data, pairsScope, pairsView, pairsSort, pairsDir, evAlt, evRand, storeLocked };
   storeLocked = true;
   const chk = (name, got, want) => results.push({ case: name, pass: String(got) === String(want), got: String(got), want: String(want) });
   try {
@@ -1377,6 +1389,13 @@ function runSelfTest() {
     pairsScope = 'here'; pairsView = 'list';
     chk('пары «за столом»: все сочетания присутствующих', (pairsTabHtml(SPR).match(/<tr/g) || []).length - 1, 10);
     chk('пары «за столом»: показаны не игравшие', pairsTabHtml(SPR).includes('ещё не играли'), true);
+    const firstGames = () => (pairsTabHtml(SPR).match(/<td(?: class="few")?>(\d+)<\/td>/) || [])[1];
+    pairsScope = 'all'; pairsView = 'list'; pairsSort = 'games'; pairsDir = -1;
+    chk('сортировка по играм: сначала больше', firstGames(), 2);
+    ACTIONS.pairsSortBy({ k: 'games' });
+    chk('повторное нажатие: обратный порядок', firstGames() + '/' + pairsDir, '1/1');
+    ACTIONS.pairsSortBy({ k: 'wins' });
+    chk('новый столбец: снова от большего', pairsSort + '/' + pairsDir, 'wins/-1');
     const rowsOf = () => [...pairsTabHtml(SPR).matchAll(/<th scope="row">(.*?)<\/th>/g)].map(m => m[1]);
     pairsView = 'matrix'; pairsScope = 'all';
     const allOrder = rowsOf();
@@ -1392,7 +1411,8 @@ function runSelfTest() {
   } catch (e) {
     results.push({ case: 'новые проверки упали', pass: false, got: String(e), want: '' });
   } finally {
-    ({ data, pairsScope, pairsView, pairsSort, evAlt, evRand, storeLocked } = saved);
+    ({ data, pairsScope, pairsView, pairsSort, pairsDir, evAlt, evRand, storeLocked } = saved);
+    render();
   }
   console.table(results);
   return results.every(r => r.pass) ? 'SELF-TEST OK (' + results.length + ')' : 'SELF-TEST FAILED';
@@ -1900,7 +1920,14 @@ function playerCardHtml(pid, s) {
 }
 const EVENING_TTL = 16 * 3600 * 1000;
 let pairsScope = (() => { try { return localStorage.getItem('deberc.pairsScope') === 'here' ? 'here' : 'all'; } catch { return 'all'; } })();
-let pairsSort = 'wr';
+let pairsSort = 'wins';
+let pairsDir = -1;
+const pairWrap = key => key.split('|').map(id => esc(playerName(id)).replace(/ /g, '&nbsp;')).join(' + ');
+const wrMini = (p, cl = '') => `<div class="wr2">${cl}<span>${p}%</span><div class="wr2-bar"><i style="width:${p}%"></i></div></div>`;
+function pairsSortTh(key, label) {
+  const on = pairsSort === key;
+  return `<th${on ? ` aria-sort="${pairsDir < 0 ? 'descending' : 'ascending'}"` : ''}><button class="th-sort${on ? ' on' : ''}" data-action="pairsSortBy" data-k="${key}">${label}${on ? (pairsDir < 0 ? ' ▼' : ' ▲') : ''}</button></th>`;
+}
 let pairsView = 'list';
 let evAlt = 0;
 let evRand = null;
@@ -2057,9 +2084,6 @@ function pairsTabHtml(PAIR) {
     </div>
     <div class="hint">${here ? 'Только пары из тех, кто сейчас за столом (состав с экрана «Вечер»), вместе с парами, которые ещё не играли. Цифры за всю историю.' : 'Вся история, все игроки.'}</div>`;
   const ctl = `<div class="ctl-row">
-      ${pairsView === 'list' ? `<span class="ctl-lbl">Сортировка:</span>
-      <button class="chip ${pairsSort === 'wr' ? 'sel' : ''}" data-action="pairsSort" data-s="wr">по винрейту</button>
-      <button class="chip ${pairsSort === 'rare' ? 'sel' : ''}" data-action="pairsSort" data-s="rare">сначала редкие</button>` : ''}
       <button class="chip" style="margin-left:auto" data-action="pairsView">${pairsView === 'list' ? 'Матрица ›' : '‹ Список'}</button>
     </div>`;
   if (here && pres.length < 2) {
@@ -2075,15 +2099,19 @@ function pairsTabHtml(PAIR) {
     }
   } else list = Object.values(PAIR);
   if (pairsView === 'list') {
-    list.sort(pairsSort === 'rare'
-      ? (a, b) => a.games - b.games || pairLabel(a.key).localeCompare(pairLabel(b.key))
-      : (a, b) => (b.games ? 1 : 0) - (a.games ? 1 : 0) || pct(b.wins, b.games) - pct(a.wins, a.games) || b.games - a.games);
+    const val = {
+      games: s => s.games,
+      wins: s => s.wins,
+      wr: s => s.games ? pct(s.wins, s.games) : -1,
+      lz: s => s.games ? (s.lzMade || 0) * 1000 - (s.lzGot || 0) : -1
+    }[pairsSort] || (s => s.games);
+    list.sort((a, b) => pairsDir * (val(a) - val(b)) || b.games - a.games || pairLabel(a.key).localeCompare(pairLabel(b.key)));
     const rows = list.map(s => s.games
-      ? `<tr data-action="flt" data-f="pair/${s.key.split('|').join('~')}" data-from="s"><td class="pname">${esc(pairLabel(s.key))}<span class="go">›</span></td><td${s.games <= 2 ? ' class="few"' : ''}>${s.games}</td><td>${s.wins}</td><td>${wrHtml(pct(s.wins, s.games), s.wins + '/' + s.games)}</td><td>${lzPair(s.lzMade, s.lzGot)}</td></tr>`
-      : `<tr><td class="pname">${esc(pairLabel(s.key))}</td><td class="few" colspan="4">ещё не играли</td></tr>`).join('');
-    return seg + ctl + `<div class="stat-scroll"><table class="stat-table" style="min-width:480px">
-      <thead><tr><th>Пара</th><th>Игры</th><th>Победы</th><th>Винрейт</th><th>Лыжи</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>`;
+      ? `<tr data-action="flt" data-f="pair/${s.key.split('|').join('~')}" data-from="s"><td class="pname">${pairWrap(s.key)}<span class="go">›</span></td><td${s.games <= 2 ? ' class="few"' : ''}>${s.games}</td><td>${s.wins}</td><td>${wrMini(pct(s.wins, s.games))}</td><td>${lzPair(s.lzMade, s.lzGot)}</td></tr>`
+      : `<tr><td class="pname">${pairWrap(s.key)}</td><td class="few" colspan="4">ещё не играли</td></tr>`).join('');
+    return seg + ctl + `<table class="stat-table pairs-t">
+      <thead><tr><th>Пара</th>${pairsSortTh('games', 'Игры')}${pairsSortTh('wins', 'Победы')}${pairsSortTh('wr', '%')}${pairsSortTh('lz', 'Лыжи')}</tr></thead>
+      <tbody>${rows}</tbody></table>`;
   }
   const tot = {};
   Object.values(PAIR).forEach(s => s.key.split('|').forEach(id => { tot[id] = (tot[id] || 0) + s.games; }));
@@ -2216,12 +2244,12 @@ function renderStats() {
         <span><i class="k-first"></i>терц</span><span><i class="k-own"></i>полтинник</span><span><i class="k-foreign"></i>деберц</span><span><i class="k-left"></i>белла</span>
       </div>${bars}</div>` : ''}`;
   } else if (statsTab === 'pairs') {
-    const listSample = `<div class="stat-scroll"><table class="stat-table" style="min-width:480px">
-      <thead><tr><th>Пара</th><th>Игры</th><th>Победы</th><th>Винрейт</th><th>Лыжи</th></tr></thead>
+    const listSample = `<table class="stat-table pairs-t">
+      <thead><tr><th>Пара</th><th>Игры</th><th>Победы ▼</th><th>%</th><th>Лыжи</th></tr></thead>
       <tbody><tr><td class="pname">Игрок А + Игрок Б</td><td>${cal(1)}9</td><td>${cal(2)}5</td>
-        <td>${wrHtml(56, '5/9').replace('class="wrf">', 'class="wrf">' + cal(3))}</td><td>${lzPair(2, 1, cal(4), cal(5))}</td></tr>
-        <tr><td class="pname">Игрок А + Игрок В</td><td class="few">${cal(6)}2</td><td>1</td><td>${wrHtml(50, '1/2')}</td><td>${lzPair(0, 0)}</td></tr>
-        <tr><td class="pname">Игрок Б + Игрок В</td><td class="few" colspan="4">${cal(7)}ещё не играли</td></tr></tbody></table></div>`;
+        <td>${wrMini(56, cal(3))}</td><td>${lzPair(2, 1, cal(4), cal(5))}</td></tr>
+        <tr><td class="pname">Игрок А + Игрок В</td><td class="few">${cal(6)}2</td><td>1</td><td>${wrMini(50)}</td><td>${lzPair(0, 0)}</td></tr>
+        <tr><td class="pname">Игрок Б + Игрок В</td><td class="few" colspan="4">${cal(7)}ещё не играли</td></tr></tbody></table>`;
     const mxSample = `<table class="mx" style="max-width:260px"><colgroup><col class="mx-name"></colgroup>
       <thead><tr><th></th><th scope="col"><span>Игрок А</span></th><th scope="col"><span>Игрок Б</span></th><th scope="col"><span>Игрок В</span></th></tr></thead>
       <tbody><tr><th scope="row">Игрок А</th><td class="dg">·</td><td></td><td></td></tr>
@@ -2235,6 +2263,7 @@ function renderStats() {
       [5, 'красное число — сколько лыж получила эта пара, то есть сколько раз −100 записали ей.'],
       [6, 'жёлтое число — две партии или меньше: эта пара почти не играла вместе.'],
       [7, 'двое за столом, но вместе ещё не играли. Такие строки есть только в режиме «За столом».'],
+      [null, 'Нажмите на заголовок «Игры», «Победы», «%» или «Лыжи» — таблица отсортируется по этому столбцу (▼ — от большего к меньшему), повторное нажатие меняет порядок на обратный.'],
       [null, '«Все игроки» — вся история; «За столом» — только пары из тех, кто отмечен на экране «Вечер». Цифры в обоих режимах за всю историю. Нажмите на строку — откроются все партии этой пары.']
     ] : [
       [1, 'на пересечении строки и столбца — сколько партий эти двое сыграли вместе. У каждой пары одна клетка, поэтому заполнен только треугольник под диагональю.'],
@@ -2817,7 +2846,7 @@ const ACTIONS = {
     render();
   },
   pairsScope: d => { pairsScope = d.s; try { localStorage.setItem('deberc.pairsScope', d.s); } catch {} render(); },
-  pairsSort: d => { pairsSort = d.s; render(); },
+  pairsSortBy: d => { if (pairsSort === d.k) pairsDir = -pairsDir; else { pairsSort = d.k; pairsDir = -1; } render(); },
   pairsView: () => { pairsView = pairsView === 'list' ? 'matrix' : 'list'; render(); },
   addPlayerNew: async () => {
     const p = await addPlayerFlow();
