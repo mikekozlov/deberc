@@ -351,6 +351,12 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 @keyframes slideup { from { opacity:0; transform:translateY(30px); } }
 .sheet-backdrop { animation:fadein 0.2s ease; }
 .sheet { animation:slideup 0.24s cubic-bezier(0.2,0.8,0.25,1); }
+.still .sheet, .still .sheet-backdrop { animation:none; }
+.sh-hdr { margin:0 -16px; }
+.sh-score { display:flex; align-items:baseline; justify-content:center; gap:10px; font-size:14px; color:var(--text2); position:sticky; top:0; z-index:3; background:var(--bg); margin:-8px -16px 6px; padding:8px 16px; border-bottom:1px solid var(--grid); }
+.sh-score b { color:var(--text); font-size:16px; font-variant-numeric:tabular-nums; flex:0 0 auto; }
+.sh-score span { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sh-score .sh-t0 { text-align:right; color:var(--t0); } .sh-score .sh-t1 { text-align:left; color:var(--t1); }
 .sheet .sec { margin:12px 0; }
 .sheet .dealer-line { margin-bottom:10px; }
 .sheet .taker { min-height:80px; padding:7px 4px; }
@@ -481,7 +487,7 @@ button.mu-row:active { background:var(--surface2); }
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.15.6';
 const UK = {
  "нажмите на карточку — откроется страница игрока, где каждая цифра нажимается и показывает свои раздачи.": "натисніть на картку — відкриється сторінка гравця, де кожна цифра натискається і показує свої роздачі.",
  "каждая строка и каждая пилюля нажимаются — откроются именно эти раздачи, сгруппированные по партиям.": "кожен рядок і кожна пігулка натискаються — відкриються саме ці роздачі, згруповані за партіями.",
@@ -796,6 +802,7 @@ const UK = {
  "До": "До",
  "из": "із",
  "Удалить последний раунд": "Видалити останній раунд",
+ "Текущий счёт": "Поточний рахунок",
  "зелёное число — сколько лыж сделала эта пара: соперники набрали меньше 13 очков за раздачу и получили −100.": "зелене число — скільки лиж зробила ця пара: суперники набрали менше 13 очок за роздачу й отримали −100.",
  "красное число — сколько лыж получила эта пара, то есть сколько раз −100 записали ей.": "червоне число — скільки лиж отримала ця пара, тобто скільки разів −100 записали їй.",
  "зелёное число — сколько лыж сделала пара игрока: соперники набрали меньше 13 очков за раздачу и получили −100.": "зелене число — скільки лиж зробила пара гравця: суперники набрали менше 13 очок за роздачу й отримали −100.",
@@ -907,7 +914,8 @@ const CUR_SCHEMA = 4;
 const SYNC_URL = '/api/journal/deberc';
 const DEAL_TOTAL = 162;
 const DECL_PTS = { terz: 20, fifty: 50, bella: 20, deberc: 100 };
-const DECL_MAX = { terz: 2, fifty: 2, deberc: 1 };
+const DECL_MAX = { terz: 4, fifty: 1, deberc: 1 };
+const nextDeclCount = (kind, cur) => (cur >= DECL_MAX[kind] ? 0 : cur + 1);
 const DECL_NAMES = { terz: 'Терц', fifty: '50', deberc: 'Деберц' };
 const LYZHA_LIMIT = 13;
 const PENALTY = -100;
@@ -1303,6 +1311,15 @@ function runSelfTest() {
     ['минус не мешает победе', detectWinner([-100, 1015], 1010), 1]
   ];
   w.forEach(([name, got, want]) => results.push({ case: name, pass: got === want, got: String(got), want: String(want) }));
+  const cyc = kind => { const seq = [0]; let v = 0; do { v = nextDeclCount(kind, v); seq.push(v); } while (v !== 0 && seq.length < 10); return seq.join('→'); };
+  results.push(...[
+    ['терц: до 4 на игрока, потом сброс', cyc('terz'), '0→1→2→3→4→0'],
+    ['полтинник: один на игрока', cyc('fifty'), '0→1→0'],
+    ['деберц: один на игрока', cyc('deberc'), '0→1→0'],
+    ['4 терца = 80', JSON.stringify(S('a', [100, 62], D({ terz: 4 })).totals), JSON.stringify([180, 62])],
+    ['3 терца = 60', JSON.stringify(S('a', [100, 62], D({ terz: 3 })).totals), JSON.stringify([160, 62])],
+    ['терцы двух партнёров складываются: 3 + 1', JSON.stringify(scoreRound(rd('a', [100, 62], DR({ ...D0, terz: 3 }, { ...D0, terz: 1 }), 1), teams).totals), JSON.stringify([180, 62])]
+  ].map(([name, got, want]) => ({ case: name, pass: got === want, got, want })));
   const saved = { data, pairsScope, pairsView, pairsSort, evAlt, evRand, storeLocked };
   storeLocked = true;
   const chk = (name, got, want) => results.push({ case: name, pass: String(got) === String(want), got: String(got), want: String(want) });
@@ -2587,8 +2604,9 @@ function renderSheet() {
     </div>
     ${dl && sheet.takerId ? `<div class="ph-note">${teamOf(g, dl) === teamOf(g, sheet.takerId) ? 'свои обязи — раздавала своя пара' : 'чужие обязи — раздавала пара соперников'}</div>` : ''}`;
   return `<div class="sheet-backdrop"></div><div class="sheet">
-    <div class="hdr"><button class="hbtn" data-action="sheetClose" aria-label="Закрыть без записи">✕</button><div class="htitle">Раунд ${rn}</div><div class="hspace"></div></div>
     <div class="sheet-body">
+      <div class="hdr sh-hdr"><button class="hbtn" data-action="sheetClose" aria-label="Закрыть без записи">✕</button><div class="htitle">Раунд ${rn}</div><div class="hspace"></div></div>
+      <div class="sh-score" aria-label="Текущий счёт"><span class="sh-t0">${esc(teamNames(g, 0))}</span><b>${gameTotals(g)[0]} : ${gameTotals(g)[1]}</b><span class="sh-t1">${esc(teamNames(g, 1))}</span></div>
       ${dl ? `<div class="dealer-line"><span class="dealer-pill">🃏 Раздаёт <b>${esc(playerName(dl))}</b></span></div>` : ''}
       <div class="sec"><div class="sec-title">Кто заказал козырь</div><div class="takers">${takers}</div></div>
       <div class="sec"><div class="sec-title">Козырь</div><div class="suits">${suits}</div></div>
@@ -2648,23 +2666,27 @@ function renderVictory() {
     <button class="btn ghost" data-action="victoryFix">Исправить последний раунд</button>
   </div></div>`;
 }
-function renderOverlays() {
+function renderOverlays(still = false) {
   const root = document.getElementById('sheet-root');
+  root.classList.toggle('still', still);
   root.innerHTML = victory ? renderVictory() : (sheet ? renderSheet() : '');
   localize(root);
 }
 function updateSheet() {
   const el = document.querySelector('.sheet-body');
   const st = el ? el.scrollTop : 0;
-  renderOverlays();
+  renderOverlays(true);
   const el2 = document.querySelector('.sheet-body');
   if (el2) el2.scrollTop = st;
 }
 
+let lastRenderRoute = null;
 function render() {
   let r = route();
   if (r === 'game' && !activeGame()) { navReplace('#home'); return; }
   const app = document.getElementById('app');
+  const keepScroll = r === lastRenderRoute ? app.querySelector('.content')?.scrollTop || 0 : 0;
+  lastRenderRoute = r;
   if (r === 'home') app.innerHTML = renderHome();
   else if (r === 'new') app.innerHTML = renderNew();
   else if (r === 'game') app.innerHTML = renderGame();
@@ -2677,6 +2699,7 @@ function render() {
   else if (r === 'evening') app.innerHTML = renderEvening();
   else { navReplace('#home'); return; }
   localize(app);
+  if (keepScroll) { const c = app.querySelector('.content'); if (c) c.scrollTop = keepScroll; }
   if (r === 'game' || r.startsWith('game-view/')) bindChart();
   if (r === 'game') animateBoard(activeGame());
   syncWakeLock();
@@ -2855,7 +2878,7 @@ const ACTIONS = {
     const t = +d.t;
     const s = +d.s;
     const cur = sheet.decl[t][s][d.kind] || 0;
-    const next = cur >= DECL_MAX[d.kind] ? 0 : cur + 1;
+    const next = nextDeclCount(d.kind, cur);
     const other = 1 - t;
     if (next > 0 && sheetDeclTeam() === other) {
       [0, 1].forEach(j => Object.assign(sheet.decl[other][j], { terz: 0, fifty: 0, deberc: 0 }));
