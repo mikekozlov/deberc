@@ -345,6 +345,12 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; font-size:14px; font-weight:600; color:var(--text2); }
 .tile:active { background:var(--surface2); }
 .tile .ti { font-size:28px; line-height:1; }
+.elo { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.elo b { font-weight:700; }
+.elo .up { color:var(--good); }
+.elo .down { color:var(--danger); }
+.tc-name + .elo { margin-top:3px; }
+.gc-elo { display:flex; justify-content:space-between; gap:10px; margin-top:5px; }
 .tc-left { font-size:12px; color:var(--muted); margin-top:7px; }
 .rec-row { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:12px 14px; margin:8px 0;
   border-radius:14px; background:var(--surface); border:1px solid var(--border); }
@@ -525,8 +531,10 @@ button.lb-row:active { background:var(--surface2); }
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.17.1';
+const APP_VERSION = '1.17.2';
 const UK = {
+ "В истории и на странице завершённой партии рядом с парой показан её рейтинг перед партией и изменение после неё, например 1050 +12. В текущей игре показан рейтинг пары сейчас.": "В історії та на сторінці завершеної партії поруч із парою показано її рейтинг перед партією і зміну після неї, наприклад 1050 +12. У поточній грі показано рейтинг пари зараз.",
+ "Эло": "Ело",
  "Берутся все раздачи, где козырь заказал игрок. В каждой из очков его пары вычитаются очки соперников, потом считается среднее.": "Беруться всі роздачі, де козир замовив гравець. У кожній від очок його пари віднімаються очки суперників, потім рахується середнє.",
  "Удачный заказ: 100 против 62 — это +38. Если соперники получили лыжу, 162 против −100 — это +262.": "Вдале замовлення: 100 проти 62 — це +38. Якщо суперники отримали лижу, 162 проти −100 — це +262.",
  "Батон: все очки раздачи уходят соперникам, 0 против 162 — это −162, а с комбинациями ещё больше. С третьего батона пары за партию и при своей лыже пара получает −100, поэтому −100 против 162 — это −262.": "Батон: усі очки роздачі йдуть суперникам, 0 проти 162 — це −162, а з комбінаціями ще більше. З третього батона пари за партію та при своїй лижі пара отримує −100, тому −100 проти 162 — це −262.",
@@ -1558,6 +1566,13 @@ function runSelfTest() {
     chk('соперники: порядок, удобный, неудобный', os.all.map(o => o.id).join('') + ' ' + os.best + '/' + os.worst + ' ' + os.good + '/' + os.list.length, 'adecb a/e 1/4');
     const om = oppSummary({ opp: { a: { n: 4, ok: 2 }, b: { n: 1, ok: 0 } } });
     chk('соперники: при 50% нет ни удобного, ни неудобного', om.best + '/' + om.worst, 'null/null');
+    data.games = [mkG('E2', 100, [['a', [100, 62]]], 1), L1, { ...mkG('E3', 50, [], null), status: 'active', finishedAt: null, teams: [['a', 'b'], ['e', 'нет']] }];
+    const eh = eloHistory();
+    const txt = (g, t) => eloHtml(g, t, eh).replace(/<[^>]+>/g, '');
+    chk('Эло в партиях: порядок по дате, новички с 1000', txt(L1, 0) + ' | ' + txt(L1, 1), 'Эло 1000 +16 | Эло 1000 −16');
+    chk('Эло в партиях: рейтинг перед второй партией', txt(data.games[0], 0) + ' | ' + txt(data.games[0], 1), 'Эло 1016 −17 | Эло 984 +17');
+    chk('Эло: текущая игра показывает рейтинг сейчас', txt(data.games[2], 0) + ' | ' + txt(data.games[2], 1), 'Эло 999 | Эло 1000');
+    chk('Эло: совпадает с лидерами', ['a', 'c'].map(x => computeLeaders().L[x].elo === eh.now[x]).join(), 'true,true');
     const eloUp = (a, b) => ELO_K * (1 - 1 / (1 + 10 ** ((b - a) / 400)));
     chk('рейтинг: числа примера в пояснении', [eloUp(1050, 950), eloUp(950, 1050), eloUp(1000, 1000)].map(Math.round).join(','), '12,20,16');
     const tie = leaderRows({ get: x => ({ val: x, enough: true }) }, { a: 5, b: 7, c: 5, d: 1 });
@@ -1823,11 +1838,20 @@ function roundDetailsHtml(g, rows, idx) {
     + rd('Итог раунда', `<b style="color:var(--t0)">${row.totals[0]}</b>${mark(0)} : <b style="color:var(--t1)">${row.totals[1]}</b>${mark(1)}`)
     + rd('Счёт после раунда', two(row.cum[0], row.cum[1]));
 }
+// рейтинг пары t: в завершённой партии — перед ней и изменение, в текущей — сейчас
+function eloHtml(g, t, elo) {
+  const x = elo.games[g.id];
+  if (!x) return `<span class="elo">Эло ${Math.round(pairElo(elo, g.teams[t]))}</span>`;
+  const d = Math.round(x.gain) * (t === g.winnerTeam ? 1 : -1);
+  return `<span class="elo">Эло ${Math.round(x.avg[t])} <b class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${signed(d)}</b></span>`;
+}
 function boardHtml(g, totals, winner) {
+  const elo = eloHistory();
   const pct = t => Math.max(0, Math.min(100, Math.round(totals[t] / g.target * 100)));
   const left = t => g.target - totals[t];
   const card = t => `<div class="team-card tc${t}">
     <div class="tc-name">${winner === t ? '<span class="tc-crown">🏆</span> ' : ''}${esc(teamNames(g, t))}</div>
+    <div class="elo">${eloHtml(g, t, elo)}</div>
     <div class="tc-score">${totals[t]}</div>
     <div class="pbar"><i style="width:${pct(t)}%"></i></div>
     ${g.status === 'active' ? `<div class="tc-left">${left(t) > 0 ? 'ещё ' + left(t) : 'цель взята'}</div>` : ''}
@@ -1852,17 +1876,19 @@ function renderGame() {
   <div class="fab-wrap"><button class="fab" data-action="openSheet">+ Раунд</button></div>`;
 }
 
-function gameCardHtml(g) {
+function gameCardHtml(g, elo) {
   const t = gameTotals(g);
   const w = g.winnerTeam;
   return `<button class="gcard ${w === 0 ? 'w0' : w === 1 ? 'w1' : ''}" data-action="nav" data-to="game-view/${g.id}">
     <div class="gc-date">${fmtDT(g.finishedAt)} · до ${g.target} · раундов: ${g.rounds.length}</div>
     <div class="gc-line"><span class="${w === 0 ? 'win' : ''}"><span class="dot d0"></span>${w === 0 ? '<span class="tr">🏆</span> ' : ''}${esc(teamNames(g, 0))}</span><b>${t[0]} : ${t[1]}</b><span class="${w === 1 ? 'win' : ''}">${w === 1 ? '<span class="tr">🏆</span> ' : ''}${esc(teamNames(g, 1))}<span class="dot d1" style="margin:0 0 0 6px"></span></span></div>
+    <div class="gc-elo">${eloHtml(g, 0, elo)}${eloHtml(g, 1, elo)}</div>
   </button>`;
 }
 function renderHistory() {
   const games = finishedGames().slice().sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1));
-  const items = games.map(gameCardHtml).join('');
+  const elo = eloHistory();
+  const items = games.map(g => gameCardHtml(g, elo)).join('');
   return header('История', 'home') + `<div class="content">${items || '<div class="empty">Завершённых игр пока нет</div>'}</div>`;
 }
 
@@ -1979,7 +2005,22 @@ const byFinish = (a, b) => (a.finishedAt < b.finishedAt ? -1 : 1);
 const lastGames = (pid, games) => (games || finishedGames()).filter(g => teamOf(g, pid) >= 0).sort(byFinish).slice(-FORM_N);
 // перед раздачей хотя бы одна пара уже набрала 80% цели
 const isFinishRow = (g, row) => Math.max(row.cum[0] - row.totals[0], row.cum[1] - row.totals[1]) >= g.target * FINISH_PART;
+/* рейтинг по всем завершённым партиям по порядку: now — текущий у игроков, games — средний пары перед партией и сколько получил каждый победитель */
+function eloHistory() {
+  const now = {};
+  const games = {};
+  for (const g of finishedGames().sort(byFinish)) {
+    const w = g.winnerTeam;
+    const avg = g.teams.map(t => pairElo({ now }, t));
+    const gain = ELO_K * (1 - 1 / (1 + 10 ** ((avg[1 - w] - avg[w]) / 400)));
+    g.teams.forEach((t, ti) => t.forEach(pid => { now[pid] = (now[pid] ?? ELO_START) + (ti === w ? gain : -gain); }));
+    games[g.id] = { avg, gain };
+  }
+  return { now, games };
+}
+const pairElo = (elo, team) => team.reduce((a, pid) => a + (elo.now[pid] ?? ELO_START), 0) / team.length;
 function computeLeaders() {
+  const elo = eloHistory();
   const L = {};
   const records = { hand: [], big: [], close: [], long: [] };
   const games = finishedGames().sort(byFinish);
@@ -1988,13 +2029,11 @@ function computeLeaders() {
     ids.forEach(pid => {
       L[pid] ??= {
         games: 0, wins: 0, hands: 0, calls: 0, diff: 0, fin: { n: 0, ok: 0 }, rest: { n: 0, ok: 0 },
-        underN: 0, underPts: 0, elo: ELO_START, opp: {}, months: {}, back: null
+        underN: 0, underPts: 0, elo: elo.now[pid], opp: {}, months: {}, back: null
       };
     });
     const w = g.winnerTeam;
     const rows = gameRows(g);
-    const avg = g.teams.map(t => (L[t[0]].elo + L[t[1]].elo) / 2);
-    const gain = ELO_K * (1 - 1 / (1 + 10 ** ((avg[1 - w] - avg[w]) / 400)));
     const month = new Date(g.finishedAt);
     const mk = month.getFullYear() + '-' + String(month.getMonth() + 1).padStart(2, '0');
     let gap = 0;
@@ -2019,7 +2058,6 @@ function computeLeaders() {
       x.games++;
       x.hands += rows.length;
       if (win) x.wins++;
-      x.elo += win ? gain : -gain;
       const m = x.months[mk] ??= { n: 0, ok: 0 };
       m.n++;
       if (win) m.ok++;
@@ -2062,7 +2100,8 @@ const ELO_HOW = [
   'После партии каждый победитель получает 32 × (1 − шанс его пары), каждый проигравший столько же теряет. Чем неожиданнее победа, тем больше очков.',
   'Пример: пара 1100 и 1000 — сила 1050, пара 950 и 950 — сила 950. Шанс первой 64%. Если победит она, её игроки получат по 12 очков, а если вторая — её игроки получат по 20. При равных силах было бы по 16.',
   'Счёт партии не влияет, важна только победа. Рейтинг считается заново по всем завершённым партиям, поэтому правка старой партии его тоже изменит.',
-  'Место даётся от 10 партий. Если двое почти всегда играют вместе, рейтинг плохо различает, кто из них сильнее.'
+  'Место даётся от 10 партий. Если двое почти всегда играют вместе, рейтинг плохо различает, кто из них сильнее.',
+  'В истории и на странице завершённой партии рядом с парой показан её рейтинг перед партией и изменение после неё, например 1050 +12. В текущей игре показан рейтинг пары сейчас.'
 ];
 const PRICE_HOW = [
   'Берутся все раздачи, где козырь заказал игрок. В каждой из очков его пары вычитаются очки соперников, потом считается среднее.',
@@ -2913,7 +2952,8 @@ function renderFiltered(specStr) {
     }
     const list = fltMode === 'wins' ? m.list.filter(x => x.win) : m.list;
     sum = `<div class="flt-sum">${list.length} ${plural(list.length, 'партия', 'партии', 'партий')}</div>`;
-    body = list.map(x => gameCardHtml(x.g)).join('') || '<div class="empty">Таких партий нет</div>';
+    const elo = eloHistory();
+    body = list.map(x => gameCardHtml(x.g, elo)).join('') || '<div class="empty">Таких партий нет</div>';
   }
   return header(title, back) + `<div class="content">${chips}${sum}${body}</div>`;
 }
@@ -3121,6 +3161,7 @@ function renderVictory() {
   const w = g.winnerTeam;
   const s = gameSummary(g);
   const row = (k, v) => `<div class="vsum-row"><span>${k}</span><b>${v}</b></div>`;
+  const elo = eloHistory();
   return `<div class="sheet-backdrop"></div>${confettiHtml()}<div class="sheet"><div class="sheet-body victory">
     <div class="vt">🏆</div>
     <h2>${esc(teamNames(g, w))}</h2>
@@ -3128,6 +3169,7 @@ function renderVictory() {
     <div class="vs"><span style="color:var(--t0)">${t[0]}</span> : <span style="color:var(--t1)">${t[1]}</span></div>
     <div class="vsum">
       ${row('Раундов сыграно', s.rounds)}
+      <div class="vsum-row">${eloHtml(g, 0, elo)}${eloHtml(g, 1, elo)}</div>
       ${s.best ? row('Лучший раунд победителей', `${s.best.v} · №${s.best.n}`) : ''}
       ${row('Батоны', `<span style="color:var(--t0)">${s.batons[0]}</span> : <span style="color:var(--t1)">${s.batons[1]}</span>`)}
       ${s.top ? row('Больше всех заказов взял', `${esc(playerName(s.top[0]))} — ${s.top[1].ok} из ${s.top[1].n}`) : ''}
