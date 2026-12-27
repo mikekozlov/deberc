@@ -194,6 +194,7 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 .pairs-t td:nth-child(n+2), .pairs-t th:nth-child(n+2) { text-align:center; }
 .th-sort { font:inherit; color:inherit; text-transform:inherit; letter-spacing:inherit; padding:6px 2px; min-height:32px; white-space:nowrap; }
 .th-sort.on { color:var(--text); }
+.stat-table.compact .th-sort { padding:6px 0; white-space:normal; text-align:left; }
 .wr2 { min-width:40px; display:inline-block; }
 .wr2 span { font-size:14px; font-variant-numeric:tabular-nums; }
 .wr2-bar { height:4px; border-radius:2px; background:var(--surface2); margin-top:3px; overflow:hidden; }
@@ -485,12 +486,34 @@ button.mu-row:active { background:var(--surface2); }
 .dbar .stack { margin:0; }
 .dbar-val { width:44px; text-align:right; font-size:14px; font-variant-numeric:tabular-nums; color:var(--text2); flex:0 0 auto; }
 .stat-table.compact { min-width:0; width:100%; }
-.stat-table.compact th, .stat-table.compact td { padding:9px 4px; font-size:14px; }
-.stat-table.compact td.pname { font-size:15px; }
+.stat-table.compact th, .stat-table.compact td { padding:9px 2px; font-size:13px; }
+.stat-table.compact th { font-size:9px; letter-spacing:0; white-space:normal; vertical-align:middle; }
+.stat-table.compact td.pname { font-size:14px; }
 .suit-bar { display:flex; align-items:center; gap:10px; padding:6px 0; font-size:20px; }
 .sb-track { flex:1; height:9px; border-radius:5px; background:var(--surface2); overflow:hidden; }
-.sb-track i { display:block; height:100%; background:var(--t1); border-radius:5px; }
-.suit-bar b { width:28px; text-align:right; font-size:15px; font-variant-numeric:tabular-nums; }
+.lb { padding:0 16px; margin:0 0 10px; }
+.lb-head { display:flex; align-items:center; gap:10px; width:100%; min-height:58px; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.lb-t { flex:1; min-width:0; font-size:16px; font-weight:700; }
+.lb-lead { display:block; margin-top:2px; font-size:13px; font-weight:400; color:var(--text2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lb-val { font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.lb-hint { font-size:13px; color:var(--text2); padding:0 0 8px; }
+.lb-row { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:6px 0; background:none; border:0; border-top:1px solid var(--grid); color:inherit; font:inherit; text-align:left; }
+button.lb-row { cursor:pointer; }
+button.lb-row:active { background:var(--surface2); }
+.lb-n { flex:0 0 20px; color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums; }
+.lb-who { flex:1; min-width:0; font-size:15px; font-weight:600; }
+.lb-sub { display:block; margin-top:1px; font-size:12px; font-weight:400; color:var(--muted); }
+.lb-row.top .lb-n, .lb-row.top .lb-val { color:var(--good); }
+.lb-row.thin, .kind-row.thin { opacity:0.55; }
+.lb-how summary { min-height:44px; display:flex; align-items:center; font-size:14px; font-weight:600; color:var(--t1); list-style:none; cursor:pointer; }
+.lb-how summary::-webkit-details-marker { display:none; }
+.lb-how summary::after { content:'▾'; margin-left:6px; }
+.lb-how[open] summary::after { content:'▴'; }
+.lb-sec { font-size:13px; font-weight:700; color:var(--text2); padding:12px 0 6px; border-top:1px solid var(--grid); }
+.sb-track.has { background:color-mix(in srgb, var(--t1) 30%, var(--surface2)); }
+.sb-track i { display:block; height:100%; background:var(--t1); }
+.suit-bar .kind-ok { font-size:14px; }
+.suit-bar b { min-width:52px; text-align:right; font-size:15px; font-variant-numeric:tabular-nums; }
 .form { display:flex; gap:5px; margin:10px 0 0; }
 .form i { flex:1; height:8px; border-radius:4px; background:var(--danger); max-width:24px; }
 .form i.w { background:var(--good); }
@@ -502,10 +525,73 @@ button.mu-row:active { background:var(--surface2); }
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.16.2';
+const APP_VERSION = '1.17.0';
 const UK = {
+ "Берутся все раздачи, где козырь заказал игрок. В каждой из очков его пары вычитаются очки соперников, потом считается среднее.": "Беруться всі роздачі, де козир замовив гравець. У кожній від очок його пари віднімаються очки суперників, потім рахується середнє.",
+ "Удачный заказ: 100 против 62 — это +38. Если соперники получили лыжу, 162 против −100 — это +262.": "Вдале замовлення: 100 проти 62 — це +38. Якщо суперники отримали лижу, 162 проти −100 — це +262.",
+ "Батон: все очки раздачи уходят соперникам, 0 против 162 — это −162, а с комбинациями ещё больше. С третьего батона пары за партию и при своей лыже пара получает −100, поэтому −100 против 162 — это −262.": "Батон: усі очки роздачі йдуть суперникам, 0 проти 162 — це −162, а з комбінаціями ще більше. З третього батона пари за партію та при своїй лижі пара отримує −100, тому −100 проти 162 — це −262.",
+ "Почему бывает минус: неудачный заказ обычно стоит дороже, чем приносит удачный. Три удачных по +38 и один батон −162 дают в среднем −12, хотя удачных 75%.": "Чому буває мінус: невдале замовлення зазвичай коштує дорожче, ніж приносить вдале. Три вдалих по +38 і один батон −162 дають у середньому −12, хоча вдалих 75%.",
+ "Поэтому небольшой минус — это нормально. Сравнивайте игроков между собой: чем выше число, тем выгоднее заказы. Место даётся от 10 заказов.": "Тому невеликий мінус — це нормально. Порівнюйте гравців між собою: що вище число, то вигідніші замовлення. Місце дається від 10 замовлень.",
+ "Как считается": "Як рахується",
+ "Рейтинг назван по имени Арпада Эло, который придумал его для шахмат. Каждый игрок начинает с 1000 очков.": "Рейтинг названо на честь Арпада Ело, який придумав його для шахів. Кожен гравець починає з 1000 очок.",
+ "Сила пары — средний рейтинг двух партнёров. По разнице сил двух пар считается шанс каждой на победу, при равных силах это 50%.": "Сила пари — середній рейтинг двох партнерів. За різницею сил двох пар рахується шанс кожної на перемогу, за рівних сил це 50%.",
+ "После партии каждый победитель получает 32 × (1 − шанс его пары), каждый проигравший столько же теряет. Чем неожиданнее победа, тем больше очков.": "Після партії кожен переможець отримує 32 × (1 − шанс його пари), кожен, хто програв, стільки ж втрачає. Що несподіваніша перемога, то більше очок.",
+ "Пример: пара 1100 и 1000 — сила 1050, пара 950 и 950 — сила 950. Шанс первой 64%. Если победит она, её игроки получат по 12 очков, а если вторая — её игроки получат по 20. При равных силах было бы по 16.": "Приклад: пара 1100 і 1000 — сила 1050, пара 950 і 950 — сила 950. Шанс першої 64%. Якщо переможе вона, її гравці отримають по 12 очок, а якщо друга — її гравці отримають по 20. За рівних сил було б по 16.",
+ "Счёт партии не влияет, важна только победа. Рейтинг считается заново по всем завершённым партиям, поэтому правка старой партии его тоже изменит.": "Рахунок партії не впливає, важлива лише перемога. Рейтинг рахується заново за всіма завершеними партіями, тому правка старої партії його теж змінить.",
+ "Место даётся от 10 партий. Если двое почти всегда играют вместе, рейтинг плохо различает, кто из них сильнее.": "Місце дається від 10 партій. Якщо двоє майже завжди грають разом, рейтинг погано розрізняє, хто з них сильніший.",
+ "Лидеры": "Лідери",
+ "Рейтинг Эло": "Рейтинг Ело",
+ "Цена заказа": "Ціна замовлення",
+ "Агрессивность": "Агресивність",
+ "Подсида": "Підсида",
+ "Нервы на финише": "Нерви на фініші",
+ "Упущенные победы": "Втрачені перемоги",
+ "Зал рекордов": "Зала рекордів",
+ "победа над сильной парой даёт больше очков рейтинга, чем над слабой": "перемога над сильною парою дає більше очок рейтингу, ніж над слабкою",
+ "победы в последних 20 партиях игрока": "перемоги в останніх 20 партіях гравця",
+ "на сколько очков за раздачу пара в среднем обходит соперников, когда заказывает игрок": "на скільки очок за роздачу пара в середньому випереджає суперників, коли замовляє гравець",
+ "сколько раз игрок заказывает в среднем за 10 раздач": "скільки разів гравець замовляє в середньому за 10 роздач",
+ "сколько очков за раздачу пара игрока в среднем набирает на заказах соперников": "скільки очок за роздачу пара гравця в середньому набирає на замовленнях суперників",
+ "удачные заказы, когда одна из пар уже набрала 80% цели": "вдалі замовлення, коли одна з пар уже набрала 80% цілі",
+ "самое большое отставание, из которого игрок выиграл партию": "найбільше відставання, з якого гравець виграв партію",
+ "самое большое преимущество, при котором игрок проиграл партию": "найбільша перевага, за якої гравець програв партію",
+ "по три лучших результата, нажмите — откроется партия": "по три найкращі результати, натисніть — відкриється партія",
+ "за всё время": "за весь час",
+ "в остальное время": "в інший час",
+ "самый удобный": "найзручніший",
+ "самый неудобный": "найнезручніший",
+ "мало партий": "замало партій",
+ "Чаще выигрывает, чем проигрывает": "Частіше виграє, ніж програє",
+ "победы из всех партий против этого соперника. Самый удобный — с самым высоким процентом побед выше 50%, самый неудобный — с самым низким ниже 50%. Меньше 3 партий — мало, чтобы судить.": "перемоги з усіх партій проти цього суперника. Найзручніший — із найвищим відсотком перемог понад 50%, найнезручніший — із найнижчим, меншим за 50%. Менше ніж 3 партії — замало, щоб судити.",
+ "мало данных для места": "замало даних для місця",
+ "пока мало данных": "поки замало даних",
+ "Самая большая раздача": "Найбільша роздача",
+ "Самая разгромная победа": "Найрозгромніша перемога",
+ "Самая плотная победа": "Найщільніша перемога",
+ "Самая длинная партия": "Найдовша партія",
+ "Самая короткая партия": "Найкоротша партія",
+ "Победы по месяцам": "Перемоги за місяцями",
+ "Против соперников": "Проти суперників",
+ "заказы соперников": "замовлення суперників",
+ "заказы на финише": "замовлення на фініші",
+ "последние 20 партий": "останні 20 партій",
+ "против ": "проти ",
+ "кто лидирует. Нажмите на заголовок — откроются места и показатели всех игроков.": "хто лідирує. Натисніть на заголовок — відкриються місця й показники всіх гравців.",
+ "на чём основан показатель: сколько партий, раздач или заказов в него вошло.": "на чому ґрунтується показник: скільки партій, роздач або замовлень до нього увійшло.",
+ "сам показатель. Нажмите на строку — откроются партии или раздачи, из которых он сложился.": "сам показник. Натисніть на рядок — відкриються партії або роздачі, з яких він склався.",
+ "данных слишком мало, поэтому игрок показан внизу и места не получает.": "даних замало, тому гравець показаний унизу й місця не отримує.",
+ "все начинают с 1000. После партии победители получают столько очков, сколько теряют проигравшие: до 32, и тем больше, чем сильнее были соперники по сравнению с парой игрока. Место — от 10 партий. Подробно с примером — в карточке рейтинга, «Как считается».": "усі починають із 1000. Після партії переможці отримують стільки очок, скільки втрачають ті, хто програв: до 32, і тим більше, чим сильнішими були суперники порівняно з парою гравця. Місце — від 10 партій. Докладно з прикладом — у картці рейтингу, «Як рахується».",
+ "процент побед в последних 20 партиях игрока, рядом для сравнения процент за всё время. Место — от 10 партий.": "відсоток перемог в останніх 20 партіях гравця, поруч для порівняння відсоток за весь час. Місце — від 10 партій.",
+ "берём раздачи, где заказывал игрок, и вычитаем из очков его пары очки соперников: 100 против 62 — это +38, батон 0 против 162 — это −162. Показано среднее, штрафы −100 учтены. Место — от 10 заказов. Почему бывает минус — в карточке, «Как считается».": "беремо роздачі, де замовляв гравець, і віднімаємо від очок його пари очки суперників: 100 проти 62 — це +38, батон 0 проти 162 — це −162. Показано середнє, штрафи −100 враховано. Місце — від 10 замовлень. Чому буває мінус — у картці, «Як рахується».",
+ "среднее число заказов игрока на 10 раздач, вместе с вынужденными, когда все спасовали дважды. Если бы все заказывали поровну, у каждого было бы 2.50. Место — от 50 раздач.": "середня кількість замовлень гравця на 10 роздач, разом із вимушеними, коли всі спасували двічі. Якби всі замовляли порівну, у кожного було б 2.50. Місце — від 50 роздач.",
+ "сколько очков записывает себе пара игрока в среднем за раздачу, где заказали соперники. Очки батона соперников и штраф −100 за свою лыжу учтены, заказы партнёра не считаются. Место — от 30 таких раздач.": "скільки очок записує собі пара гравця в середньому за роздачу, де замовили суперники. Очки батона суперників і штраф −100 за свою лижу враховано, замовлення партнера не рахуються. Місце — від 30 таких роздач.",
+ "процент удачных заказов игрока в раздачах, перед которыми хотя бы одна пара набрала 80% цели: 808 очков при игре до 1010. Рядом — процент в остальных раздачах. Место — от 5 таких заказов.": "відсоток вдалих замовлень гравця в роздачах, перед якими хоча б одна пара набрала 80% цілі: 808 очок при грі до 1010. Поруч — відсоток у решті роздач. Місце — від 5 таких замовлень.",
+ "на сколько очков пара игрока отставала в партии, которую потом выиграла. Показан самый большой случай.": "на скільки очок пара гравця відставала в партії, яку потім виграла. Показано найбільший випадок.",
+ "на сколько очков пара игрока вела в партии, которую потом проиграла. Чем выше место, тем обиднее.": "на скільки очок пара гравця вела в партії, яку потім програла. Що вище місце, то прикріше.",
+ "в большой раздаче считаются очки пары за один раунд, в разгромной и плотной победе разница в итоговом счёте, в длинной и короткой партии число раздач.": "у великій роздачі рахуються очки пари за один раунд, у розгромній і щільній перемозі різниця в підсумковому рахунку, у довгій і короткій партії кількість роздач.",
  "нажмите на карточку — откроется страница игрока, где каждая цифра нажимается и показывает свои раздачи.": "натисніть на картку — відкриється сторінка гравця, де кожна цифра натискається і показує свої роздачі.",
  "каждая строка и каждая пилюля нажимаются — откроются именно эти раздачи, сгруппированные по партиям.": "кожен рядок і кожна пігулка натискаються — відкриються саме ці роздачі, згруповані за партіями.",
+ "нажмите на заголовок любого столбца с числами — таблица отсортируется по нему (▼ — от большего к меньшему), повторное нажатие меняет порядок на обратный.": "натисніть на заголовок будь-якого стовпця з числами — таблиця відсортується за ним (▼ — від більшого до меншого), повторне натискання змінює порядок на зворотний.",
  "нажмите на строку игрока — откроются раздачи, где он объявлял комбинации.": "натисніть на рядок гравця — відкриються роздачі, де він оголошував комбінації.",
  "нажмите на строку — откроются все партии этой пары.": "натисніть на рядок — відкриються всі партії цієї пари.",
  "нажмите на встречу — откроются партии этих пар между собой.": "натисніть на зустріч — відкриються партії цих пар між собою.",
@@ -555,7 +641,8 @@ const UK = {
  "раздавал — сколько раз игрок раздавал карты по кругу, с его заказами это не связано. Батоны — только на своём заказе; батоны пары, когда заказывал партнёр, здесь не считаются.": "роздавав — скільки разів гравець роздавав карти по колу, із його замовленнями це не пов’язано. Батони — тільки на своєму замовленні; батони пари, коли замовляв партнер, тут не рахуються.",
  "сколько раз игрок объявлял каждую комбинацию: восемь терцев, два полтинника, один деберц и три беллы.": "скільки разів гравець оголошував кожну комбінацію: вісім терців, два полтинники, один деберц і три белли.",
  "сумма в очках: 8 × 20 + 2 × 50 + 1 × 100 + 3 × 20 = 420. Это объявлено, а не получено: в раздаче с батоном эти очки уходят соперникам, а без взяток не считаются вовсе.": "сума в очках: 8 × 20 + 2 × 50 + 1 × 100 + 3 × 20 = 420. Це оголошено, а не отримано: у роздачі з батоном ці очки йдуть суперникам, а без взяток не рахуються взагалі.",
- "объявлений на 10 раздач: 14 объявлений за 48 раздач. Так можно сравнивать игроков, сыгравших разное число партий.": "оголошень на 10 роздач: 14 оголошень за 48 роздач. Так можна порівнювати гравців, які зіграли різну кількість партій.",
+ "сколько из объявленных очков пошло в счёт пары: 360 из 420. Не зачтены комбинации в раздачах, где пара ушла в батон или осталась без взяток.": "скільки з оголошених очок пішло в рахунок пари: 360 із 420. Не зараховані комбінації в роздачах, де пара пішла в батон або залишилася без взяток.",
+ "сколько зачтённых очков за комбинации приходится в среднем на одну раздачу: 360 очков за 48 раздач — 7.5. Считаются все раздачи игрока, и те, где комбинаций не было. Так можно сравнивать игроков, сыгравших разное число партий.": "скільки зарахованих очок за комбінації припадає в середньому на одну роздачу: 360 очок за 48 роздач — 7.5. Рахуються всі роздачі гравця, і ті, де комбінацій не було. Так можна порівнювати гравців, які зіграли різну кількість партій.",
  "сколько завершённых партий эти двое сыграли вместе, в одной паре.": "скільки завершених партій ці двоє зіграли разом, в одній парі.",
  "сколько из них выиграли.": "скільки з них виграли.",
  "винрейт пары: 5 побед из 9 партий — 56%. Пара неупорядоченная — «А + Б» и «Б + А» это одна и та же пара.": "вінрейт пари: 5 перемог із 9 партій — 56%. Пара невпорядкована — «А + Б» і «Б + А» це одна й та сама пара.",
@@ -617,7 +704,8 @@ const UK = {
  "Лучший раунд победителей": "Найкращий раунд переможців",
  "📲 Установите приложение:": "📲 Встановіть застосунок:",
  "Данные новее приложения": "Дані новіші за застосунок",
- "Объявлений на 10 раздач": "Оголошень на 10 роздач",
+ "Сколько очков за комбинации в среднем зачтено за одну раздачу": "Скільки очок за комбінації в середньому зараховано за одну роздачу",
+ "Сколько из объявленных очков пошло в счёт пары": "Скільки з оголошених очок пішло в рахунок пари",
  "Парольная фраза журнала": "Парольна фраза журналу",
  "Батоны на своём заказе": "Батони на своєму замовленні",
  "Некорректная цель игры": "Некоректна ціль гри",
@@ -646,6 +734,7 @@ const UK = {
  "Вся история · ещё": "Уся історія · ще",
  "Выберите действие": "Виберіть дію",
  "Данные повреждены": "Дані пошкоджені",
+ "удачные заказы из всех, полоса — доля удачных": "вдалі замовлення з усіх, смуга — частка вдалих",
  "Козырь при заказе": "Козир при замовленні",
  "Облачный журнал ✓": "Хмарний журнал ✓",
  "Ошибка сохранения": "Помилка збереження",
@@ -685,7 +774,8 @@ const UK = {
  "Фраза принята": "Фразу прийнято",
  "· отправлено": "· надіслано",
  "Игр сыграно:": "Ігор зіграно:",
- "На 10 раздач": "На 10 роздач",
+ "В среднем за раздачу": "У середньому за роздачу",
+ "Зачтено очками": "Зараховано очками",
  "Раунд удалён": "Раунд видалено",
  "С партнёрами": "З партнерами",
  "Удалить игру": "Видалити гру",
@@ -776,6 +866,10 @@ const UK = {
  "деберц": "деберц",
  "заказа": "замовлення",
  "заказы": "замовлення",
+ "Самая длинная серия": "Найдовша серія",
+ "Самые длинные серии": "Найдовші серії",
+ "серия побед": "серія перемог",
+ "подряд": "підряд",
  "победа": "перемога",
  "победы": "перемоги",
  "раздач": "роздач",
@@ -783,7 +877,8 @@ const UK = {
  "(счёт": "(рахунок",
  "Белла": "Белла",
  "Игрок": "Гравець",
- "На 10": "На 10",
+ "За раздачу": "За роздачу",
+ "Зачтено": "Зарах.",
  "Назад": "Назад",
  "Пишет": "Пише",
  "Раунд": "Раунд",
@@ -1165,6 +1260,10 @@ function scoreRound(round, teams, batons = [0, 0]) {
 function callFailed(s) {
   return s.baton !== null || s.lyzha === s.takerTeam;
 }
+// комбинации пары t пошли в её счёт: были взятки, нет ни батона, ни лыжи
+function declCounted(row, t) {
+  return row.round.trickPoints[t] > 0 && row.baton !== t && row.lyzha !== t;
+}
 function gameRows(game) {
   let cum = [0, 0];
   const batons = [0, 0];
@@ -1344,7 +1443,7 @@ function runSelfTest() {
     ['3 терца = 60', JSON.stringify(S('a', [100, 62], D({ terz: 3 })).totals), JSON.stringify([160, 62])],
     ['терцы двух партнёров складываются: 3 + 1', JSON.stringify(scoreRound(rd('a', [100, 62], DR({ ...D0, terz: 3 }, { ...D0, terz: 1 }), 1), teams).totals), JSON.stringify([180, 62])]
   ].map(([name, got, want]) => ({ case: name, pass: got === want, got, want })));
-  const saved = { data, pairsScope, pairsView, pairsSort, pairsDir, evAlt, evRand, storeLocked };
+  const saved = { data, statsTab, declSort, declDir, pairsScope, pairsView, pairsSort, pairsDir, evAlt, evRand, storeLocked };
   storeLocked = true;
   const chk = (name, got, want) => results.push({ case: name, pass: String(got) === String(want), got: String(got), want: String(want) });
   try {
@@ -1372,6 +1471,41 @@ function runSelfTest() {
     chk('вечер: партии за вечер', [gamesTonight().a, gamesTonight().e || 0].join('/'), '1/0');
     markPresence('e', true);
     chk('вечер: вернулся', presentIds().length, 5);
+    const g3 = { ...g1, id: 'g3', rounds: [
+      { id: 'd1', ...rd('a', [100, 62], DR(D({ terz: 1 }), D({ fifty: 1 }), D0, D({ bella: true })), 1) },
+      { id: 'd2', ...rd('a', [60, 102], DR(D({ terz: 1 }), D0, D({ terz: 1 }), D0), 1) },
+      { id: 'd3', ...rd('a', [162, 0], DR(D0, D0, D({ terz: 1 }), D0), 1) }] };
+    const g4 = { ...g1, id: 'g4', rounds: [{ id: 'd4', ...rd('a', [100, 62], DR(D({ deberc: 1 })), 1) }, { id: 'd5', ...rd('a', [100, 62], null, 1), declarations: [D0, D0] }] };
+    const gamesWas = data.games;
+    data.games = [g1, g3, g4];
+    const DP = computeStats().P;
+    const got = pid => DP[pid].declGot + '/' + DP[pid].declHands;
+    chk('очки за комбинации: батон не зачтён, раздача без записи вне среднего', got('a') + ' из ' + DP.a.declPts, '120/5 из 140');
+    chk('очки за комбинации: партнёр считается отдельно', got('b'), '50/5');
+    chk('очки за комбинации: без взяток не зачтено', got('c') + ' из ' + DP.c.declPts, '20/5 из 40');
+    chk('очки за комбинации: среднее за раздачу', perHand(DP.b.declGot, DP.b.declHands) + ' ' + perHand(0, 0), '10.0 —');
+    // победы a: да, да, нет, да, да, нет, да
+    const sg7 = [0, 0, 1, 0, 0, 1, 0].map((w, i) => ({ ...g1, id: 's' + i, winnerTeam: w, finishedAt: ago(500 - i * 10) }));
+    const sg7r = sg7.slice().reverse();
+    chk('серии: длины по порядку', winRuns('a', sg7r).map(r => r.length).join(','), '2,2,1');
+    chk('серии: партии второй серии', matchFlt('streak', ['a', 's3'], sg7r).list.map(x => x.g.id).join(','), 's4,s3');
+    chk('серии: у соперника свои', winRuns('c', sg7).map(r => r[0].id).join(','), 's2,s5');
+    data.games = sg7;
+    chk('серии: на странице игрока обе самые длинные', (renderPlayer('a').match(/data-f="streak\/a\/s\d"/g) || []).join(' '), 'data-f="streak/a/s3" data-f="streak/a/s0"');
+    // козырь ♥ у всех: удача, батон, лыжа заказчика; ♠ — удача
+    data.games = [{ ...g1, id: 'su', rounds: [[100, 62], [60, 102], [6, 156], [100, 62]].map((tp, i) => ({ id: 'su' + i, ...rd('a', tp, DR(), 1), trumpSuit: i === 3 ? 's' : 'h' })) }];
+    const su = computeStats().P.a.suits;
+    chk('козырь: удачные из всех по мастям', ['h', 's', 'd'].map(x => su[x].ok + '/' + su[x].n).join(' '), '1/3 1/1 0/0');
+    chk('козырь: совпадает с фильтром', matchFlt('suit', ['a', 'h'], data.games).ok + '/' + matchFlt('suit', ['a', 'h'], data.games).total, '1/3');
+    data.games = [g1, g3, g4];
+    statsTab = 'decl'; declSort = 'pts'; declDir = -1;
+    const declOrder = () => [...renderStats().matchAll(/data-f="decl\/(\w+)\/any"/g)].map(m => m[1]).join('');
+    chk('комбинации: по умолчанию от большего объявленного', declOrder(), 'abcd');
+    ACTIONS.declSortBy({ k: 'pts' });
+    chk('комбинации: повторное нажатие — обратный порядок', declOrder(), 'dcba');
+    ACTIONS.declSortBy({ k: 'bella' });
+    chk('комбинации: новый столбец — от большего', declOrder() + '/' + declDir, 'dabc/-1');
+    data.games = gamesWas;
     data.settings.pairMode = 'rare';
     evAlt = 0; evRand = null;
     const sg = suggestNext();
@@ -1409,10 +1543,32 @@ function runSelfTest() {
     data.evening.log.forEach(x => { x.t = ago(60 * 20); });
     data.evening.startedAt = ago(60 * 20);
     chk('вечер: старый вечер не считается', presentIds().length, 0);
+    // L1: a+b уступали 1:200 и выиграли; L2: c заказывает на финише при счёте 900+
+    const mkG = (id, m, rounds, w) => ({ ...g1, id, finishedAt: ago(m), winnerTeam: w, rounds: rounds.map(([t, tp], i) => ({ id: id + i, ...rd(t, tp, DR(), 1) })) });
+    const L1 = { ...mkG('L1', 300, [['a', [60, 102]], ['a', [100, 62]], ['c', [150, 12]], ['c', [62, 100]]], 0), target: 200 };
+    data.games = [L1];
+    const l1 = computeLeaders();
+    // очки пар: 0/162, 100/62, 150/−100, 62/100
+    chk('лидеры: цена заказа', l1.L.a.diff + '/' + l1.L.a.calls, (-162 + 38) + '/2');
+    chk('лидеры: подсида', l1.L.a.underPts + '/' + l1.L.a.underN + ' ' + l1.L.c.underPts + '/' + l1.L.c.underN, '212/2 224/2');
+    chk('лидеры: камбек и упущенная победа', l1.L.a.back.v + '/' + l1.L.c.lost.v + '/' + l1.L.a.lost, '162/162/null');
+    chk('лидеры: заказы на финише (от 80% цели)', l1.L.a.fin.n + '/' + l1.L.a.rest.n + ' ' + l1.L.c.fin.n + '/' + l1.L.c.fin.ok, '1/1 2/1');
+    chk('лидеры: рейтинг равных пар ±16, сумма постоянна', ['a', 'b', 'c', 'd'].map(x => l1.L[x].elo).join(','), '1016,1016,984,984');
+    chk('лидеры: соперники', l1.L.a.opp.c.ok + '/' + l1.L.a.opp.c.n + ' ' + l1.L.c.opp.a.ok + '/' + l1.L.c.opp.a.n, '1/1 0/1');
+    chk('лидеры: фильтры сходятся', ['under', 'finish'].map(f => matchFlt(f, ['c']).total).join('/') + '/' + matchFlt('against', ['a', 'd']).wins + '/' + matchFlt('last', ['a']).total, '2/2/1/1');
+    chk('лидеры: без данных места нет', leaderRows(LEADERS[0], l1.L).every(x => x.place === null), true);
+    const os = oppSummary({ opp: { a: { n: 4, ok: 3 }, b: { n: 2, ok: 2 }, c: { n: 5, ok: 1 }, d: { n: 4, ok: 2 }, e: { n: 10, ok: 2 } } });
+    chk('соперники: порядок, удобный, неудобный', os.all.map(o => o.id).join('') + ' ' + os.best + '/' + os.worst + ' ' + os.good + '/' + os.list.length, 'adecb a/e 1/4');
+    const om = oppSummary({ opp: { a: { n: 4, ok: 2 }, b: { n: 1, ok: 0 } } });
+    chk('соперники: при 50% нет ни удобного, ни неудобного', om.best + '/' + om.worst, 'null/null');
+    const eloUp = (a, b) => ELO_K * (1 - 1 / (1 + 10 ** ((b - a) / 400)));
+    chk('рейтинг: числа примера в пояснении', [eloUp(1050, 950), eloUp(950, 1050), eloUp(1000, 1000)].map(Math.round).join(','), '12,20,16');
+    const tie = leaderRows({ get: x => ({ val: x, enough: true }) }, { a: 5, b: 7, c: 5, d: 1 });
+    chk('лидеры: одинаковый показатель — одно место', tie.map(x => x.pid + x.place).join(' '), 'b1 a2 c2 d4');
   } catch (e) {
     results.push({ case: 'новые проверки упали', pass: false, got: String(e), want: '' });
   } finally {
-    ({ data, pairsScope, pairsView, pairsSort, pairsDir, evAlt, evRand, storeLocked } = saved);
+    ({ data, statsTab, declSort, declDir, pairsScope, pairsView, pairsSort, pairsDir, evAlt, evRand, storeLocked } = saved);
     render();
   }
   console.table(results);
@@ -1426,12 +1582,14 @@ const teamNames = (g, ti) => g.teams[ti].map(playerName).join(' + ');
 const activeGame = () => data.games.find(g => g.status === 'active');
 const finishedGames = () => data.games.filter(g => g.status === 'finished');
 const suitHtml = s => `<span class="${SUIT_CLS[s]}">${SUITS[s]}</span>`;
-function fmtDT(iso) {
+const dateLoc = () => lang === 'uk' ? 'uk-UA' : 'ru-RU';
+function fmtD(iso) {
   const d = new Date(iso);
   const sameYear = d.getFullYear() === new Date().getFullYear();
-  const loc = lang === 'uk' ? 'uk-UA' : 'ru-RU';
-  return d.toLocaleDateString(loc, { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })
-    + ', ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString(dateLoc(), { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) });
+}
+function fmtDT(iso) {
+  return fmtD(iso) + ', ' + new Date(iso).toLocaleTimeString(dateLoc(), { hour: '2-digit', minute: '2-digit' });
 }
 
 function modal(opts) {
@@ -1790,14 +1948,252 @@ function streaks(seq) {
   for (let i = seq.length - 1; i >= 0 && seq[i]; i--) cur++;
   return { cur, best };
 }
+// все серии побед подряд игрока, от старых к новым: каждая — массив партий
+function winRuns(pid, games) {
+  const runs = [];
+  let run = null;
+  (games || finishedGames()).filter(g => teamOf(g, pid) >= 0)
+    .sort((a, b) => (a.finishedAt < b.finishedAt ? -1 : 1))
+    .forEach(g => {
+      if (teamOf(g, pid) !== g.winnerTeam) { run = null; return; }
+      if (!run) runs.push(run = []);
+      run.push(g);
+    });
+  return runs;
+}
+function bestRunsHtml(pid, best) {
+  if (best < 2) return '';
+  const runs = winRuns(pid).filter(r => r.length === best).reverse();
+  const chips = runs.map(r => {
+    const a = fmtD(r[0].finishedAt);
+    const b = fmtD(r[r.length - 1].finishedAt);
+    return `<button class="chiplink" data-action="flt" data-f="streak/${pid}/${r[0].id}" data-from="p">${a === b ? a : `${a} – ${b}`}<span class="go">›</span></button>`;
+  }).join('');
+  return `<div class="sec"><div class="sec-title">${runs.length > 1 ? 'Самые длинные серии' : 'Самая длинная серия'} · ${nWins(best)} подряд</div>
+    <div class="chipline" style="margin-top:0">${chips}</div></div>`;
+}
+/* ---------- лидеры: показатели, по которым видно место каждого игрока ---------- */
+const FORM_N = 20;
+const FINISH_PART = 0.8;
+const ELO_START = 1000;
+const ELO_K = 32;
+const OPP_MIN = 3;
+const byFinish = (a, b) => (a.finishedAt < b.finishedAt ? -1 : 1);
+const lastGames = (pid, games) => (games || finishedGames()).filter(g => teamOf(g, pid) >= 0).sort(byFinish).slice(-FORM_N);
+// перед раздачей хотя бы одна пара уже набрала 80% цели
+const isFinishRow = (g, row) => Math.max(row.cum[0] - row.totals[0], row.cum[1] - row.totals[1]) >= g.target * FINISH_PART;
+function computeLeaders() {
+  const L = {};
+  const records = { hand: [], big: [], close: [], long: [] };
+  const games = finishedGames().sort(byFinish);
+  for (const g of games) {
+    const ids = g.teams.flat();
+    ids.forEach(pid => {
+      L[pid] ??= {
+        games: 0, wins: 0, hands: 0, calls: 0, diff: 0, fin: { n: 0, ok: 0 }, rest: { n: 0, ok: 0 },
+        underN: 0, underPts: 0, elo: ELO_START, opp: {}, months: {}, back: null, lost: null
+      };
+    });
+    const w = g.winnerTeam;
+    const rows = gameRows(g);
+    const avg = g.teams.map(t => (L[t[0]].elo + L[t[1]].elo) / 2);
+    const gain = ELO_K * (1 - 1 / (1 + 10 ** ((avg[1 - w] - avg[w]) / 400)));
+    const month = new Date(g.finishedAt);
+    const mk = month.getFullYear() + '-' + String(month.getMonth() + 1).padStart(2, '0');
+    let gap = 0;
+    rows.forEach((row, idx) => {
+      gap = Math.max(gap, row.cum[1 - w] - row.cum[w]);
+      const taker = L[row.round.trumpTakerId];
+      const tt = row.takerTeam;
+      if (taker) {
+        taker.calls++;
+        taker.diff += row.totals[tt] - row.totals[1 - tt];
+        const part = isFinishRow(g, row) ? taker.fin : taker.rest;
+        part.n++;
+        if (!callFailed(row)) part.ok++;
+      }
+      g.teams[1 - tt].forEach(pid => { L[pid].underN++; L[pid].underPts += row.totals[1 - tt]; });
+      const ht = row.totals[0] >= row.totals[1] ? 0 : 1;
+      records.hand.push({ g, v: row.totals[ht], ti: ht, no: idx + 1 });
+    });
+    [0, 1].forEach(ti => g.teams[ti].forEach(pid => {
+      const x = L[pid];
+      const win = ti === w;
+      x.games++;
+      x.hands += rows.length;
+      if (win) x.wins++;
+      x.elo += win ? gain : -gain;
+      const m = x.months[mk] ??= { n: 0, ok: 0 };
+      m.n++;
+      if (win) m.ok++;
+      g.teams[1 - ti].forEach(o => {
+        const y = x.opp[o] ??= { n: 0, ok: 0 };
+        y.n++;
+        if (win) y.ok++;
+      });
+      const key = win ? 'back' : 'lost';
+      if (gap > 0 && (!x[key] || gap >= x[key].v)) x[key] = { v: gap, g };
+    }));
+    if (rows.length) {
+      const end = rows[rows.length - 1].cum;
+      const m = { g, v: end[w] - end[1 - w], ti: w };
+      records.big.push(m);
+      records.close.push(m);
+      records.long.push({ g, v: rows.length, ti: w });
+    }
+  }
+  return { L, records };
+}
+const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+const rate = x => (x.n ? x.ok / x.n : 0);
+/* соперники игрока: сначала те, с кем сыграно от OPP_MIN партий, по проценту побед; best и worst — самый удобный и неудобный */
+function oppSummary(x) {
+  const all = Object.entries(x.opp).map(([id, o]) => ({ id, ...o, enough: o.n >= OPP_MIN }))
+    .sort((a, b) => b.enough - a.enough || rate(b) - rate(a) || b.n - a.n);
+  const list = all.filter(o => o.enough);
+  const last = list.length ? rate(list[list.length - 1]) : 0;
+  return {
+    all, list,
+    good: list.filter(o => o.ok * 2 > o.n).length,
+    best: list.length && list[0].ok * 2 > list[0].n ? list[0].id : null,
+    worst: list.length && last < 0.5 ? list.filter(o => rate(o) === last).sort((a, b) => b.n - a.n)[0].id : null
+  };
+}
+/* val — число для мест, show — как его написать, enough — хватает ли данных для места, f — фильтр или партия */
+const ELO_HOW = [
+  'Рейтинг назван по имени Арпада Эло, который придумал его для шахмат. Каждый игрок начинает с 1000 очков.',
+  'Сила пары — средний рейтинг двух партнёров. По разнице сил двух пар считается шанс каждой на победу, при равных силах это 50%.',
+  'После партии каждый победитель получает 32 × (1 − шанс его пары), каждый проигравший столько же теряет. Чем неожиданнее победа, тем больше очков.',
+  'Пример: пара 1100 и 1000 — сила 1050, пара 950 и 950 — сила 950. Шанс первой 64%. Если победит она, её игроки получат по 12 очков, а если вторая — её игроки получат по 20. При равных силах было бы по 16.',
+  'Счёт партии не влияет, важна только победа. Рейтинг считается заново по всем завершённым партиям, поэтому правка старой партии его тоже изменит.',
+  'Место даётся от 10 партий. Если двое почти всегда играют вместе, рейтинг плохо различает, кто из них сильнее.'
+];
+const PRICE_HOW = [
+  'Берутся все раздачи, где козырь заказал игрок. В каждой из очков его пары вычитаются очки соперников, потом считается среднее.',
+  'Удачный заказ: 100 против 62 — это +38. Если соперники получили лыжу, 162 против −100 — это +262.',
+  'Батон: все очки раздачи уходят соперникам, 0 против 162 — это −162, а с комбинациями ещё больше. С третьего батона пары за партию и при своей лыже пара получает −100, поэтому −100 против 162 — это −262.',
+  'Почему бывает минус: неудачный заказ обычно стоит дороже, чем приносит удачный. Три удачных по +38 и один батон −162 дают в среднем −12, хотя удачных 75%.',
+  'Поэтому небольшой минус — это нормально. Сравнивайте игроков между собой: чем выше число, тем выгоднее заказы. Место даётся от 10 заказов.'
+];
+const LEADERS = [
+  { k: 'elo', title: 'Рейтинг Эло', hint: 'победа над сильной парой даёт больше очков рейтинга, чем над слабой', how: ELO_HOW,
+    get: x => ({ val: Math.round(x.elo), sub: `${nGames(x.games)} · ${nWins(x.wins)}`, enough: x.games >= 10, f: 'games' }) },
+  { k: 'form', title: 'Форма', hint: 'победы в последних 20 партиях игрока',
+    get: (x, pid) => {
+      const last = lastGames(pid);
+      const ok = last.filter(g => teamOf(g, pid) === g.winnerTeam).length;
+      return { val: pct(ok, last.length), show: pct(ok, last.length) + '%', sub: `${ok}/${last.length} · за всё время ${pct(x.wins, x.games)}%`, enough: last.length >= 10, f: 'last' };
+    } },
+  { k: 'price', title: 'Цена заказа', hint: 'на сколько очков за раздачу пара в среднем обходит соперников, когда заказывает игрок', how: PRICE_HOW,
+    get: x => { const v = x.calls ? Math.round(x.diff / x.calls) : 0; return { val: v, show: signed(v), sub: nCalls(x.calls), enough: x.calls >= 10, f: x.calls ? 'calls' : null }; } },
+  { k: 'aggr', title: 'Агрессивность', hint: 'сколько раз игрок заказывает в среднем за 10 раздач',
+    get: x => { const v = (x.calls / (x.hands || 1) * 10).toFixed(2); return { val: +v, show: v, sub: `${x.calls} из ${x.hands} раздач`, enough: x.hands >= 50, f: x.calls ? 'calls' : null }; } },
+  { k: 'under', title: 'Подсида', hint: 'сколько очков за раздачу пара игрока в среднем набирает на заказах соперников',
+    get: x => { const v = (x.underPts / (x.underN || 1)).toFixed(1); return { val: +v, show: v, sub: `${x.underN} ${plural(x.underN, 'раздача', 'раздачи', 'раздач')}`, enough: x.underN >= 30, f: x.underN ? 'under' : null }; } },
+  { k: 'fin', title: 'Нервы на финише', hint: 'удачные заказы, когда одна из пар уже набрала 80% цели',
+    get: x => ({ val: pct(x.fin.ok, x.fin.n), show: x.fin.n ? pct(x.fin.ok, x.fin.n) + '%' : '—', sub: `${x.fin.ok}/${x.fin.n} · в остальное время ${x.rest.n ? pct(x.rest.ok, x.rest.n) + '%' : '—'}`, enough: x.fin.n >= 5, f: x.fin.n ? 'finish' : null }) },
+  { k: 'back', title: 'Камбеки', hint: 'самое большое отставание, из которого игрок выиграл партию',
+    get: x => ({ val: x.back ? x.back.v : 0, show: x.back ? String(x.back.v) : '—', sub: x.back ? fmtD(x.back.g.finishedAt) : '', enough: !!x.back, none: true, game: x.back && x.back.g.id }) },
+  { k: 'lost', title: 'Упущенные победы', hint: 'самое большое преимущество, при котором игрок проиграл партию',
+    get: x => ({ val: x.lost ? x.lost.v : 0, show: x.lost ? String(x.lost.v) : '—', sub: x.lost ? fmtD(x.lost.g.finishedAt) : '', enough: !!x.lost, none: true, game: x.lost && x.lost.g.id }) }
+];
+let lbOpen = new Set(['elo']);
+function leaderRows(m, L) {
+  const all = Object.entries(L).map(([pid, x]) => ({ pid, ...m.get(x, pid) }));
+  all.sort((a, b) => b.enough - a.enough || b.val - a.val || playerName(a.pid).localeCompare(playerName(b.pid)));
+  all.forEach((r, i) => {
+    r.show ??= String(r.val);
+    r.place = !r.enough ? null : i && all[i - 1].val === r.val ? all[i - 1].place : i + 1;
+  });
+  return all;
+}
+function leaderCardHtml(k, title, hint, lead, val, body) {
+  const open = lbOpen.has(k);
+  return `<div class="card lb">
+    <button class="lb-head" data-action="lbToggle" data-k="${k}" aria-expanded="${open}"><span class="lb-t">${title}<span class="lb-lead">${lead}</span></span><span class="lb-val">${val}</span><span class="go">${open ? '▴' : '▾'}</span></button>
+    ${open ? `<div class="lb-hint">${hint}</div>${body}` : ''}
+  </div>`;
+}
+function leadersTabHtml() {
+  const { L, records } = computeLeaders();
+  const cards = LEADERS.map(m => {
+    const rows = leaderRows(m, L);
+    const top = rows.filter(r => r.place === 1);
+    const body = rows.map(r => {
+      const act = r.game ? `data-action="nav" data-to="game-view/${r.game}"`
+        : r.f ? `data-action="flt" data-f="${r.f}/${r.pid}" data-from="s"` : '';
+      const thin = !r.enough && !r.none;
+      const inner = `<span class="lb-n">${r.place ?? '—'}</span><span class="lb-who">${esc(playerName(r.pid))}${r.sub ? `<span class="lb-sub">${r.sub}</span>` : ''}${thin ? '<span class="lb-sub">мало данных для места</span>' : ''}</span><span class="lb-val">${r.show}</span>`;
+      const cls = `lb-row${r.place === 1 ? ' top' : ''}${r.enough ? '' : ' thin'}`;
+      return act ? `<button class="${cls}" ${act}>${inner}<span class="go">›</span></button>` : `<div class="${cls}">${inner}</div>`;
+    }).join('');
+    const how = m.how ? `<details class="lb-how"><summary>Как считается</summary>${m.how.map((t, i) => `<div class="lg-note">${cal(i + 1)}<span>${t}</span></div>`).join('')}</details>` : '';
+    return leaderCardHtml(m.k, m.title, m.hint, top.length ? '🏆 ' + top.map(r => esc(playerName(r.pid))).join(', ') : 'пока мало данных', top.length ? top[0].show : '—', how + body);
+  }).join('');
+  const desc = (a, b) => b.v - a.v;
+  const asc = (a, b) => a.v - b.v;
+  const recs = [
+    ['Самая большая раздача', records.hand, desc, x => x.v],
+    ['Самая разгромная победа', records.big, desc, x => '+' + x.v],
+    ['Самая плотная победа', records.close, asc, x => '+' + x.v],
+    ['Самая длинная партия', records.long, desc, x => `${x.v} ${plural(x.v, 'раздача', 'раздачи', 'раздач')}`],
+    ['Самая короткая партия', records.long, asc, x => `${x.v} ${plural(x.v, 'раздача', 'раздачи', 'раздач')}`]
+  ].map(([title, list, cmp, show]) => ({ title, show, top: list.slice().sort(cmp).slice(0, 3) }));
+  const recBody = recs.map(({ title, top, show }) => `<div class="lb-sec">${title}</div>` + top.map((x, i) =>
+    `<button class="lb-row${x.v === top[0].v ? ' top' : ''}" data-action="nav" data-to="game-view/${x.g.id}"><span class="lb-n">${top.findIndex(y => y.v === x.v) + 1}</span><span class="lb-who">${esc(teamNames(x.g, x.ti))}<span class="lb-sub">${fmtD(x.g.finishedAt)}${x.no ? ` · раунд ${x.no}` : ''}</span></span><span class="lb-val">${show(x)}</span><span class="go">›</span></button>`).join('')).join('');
+  const hand = recs[0].top[0];
+  const recCard = hand ? leaderCardHtml('rec', 'Зал рекордов', 'по три лучших результата, нажмите — откроется партия', `🏆 ${esc(teamNames(hand.g, hand.ti))}`, hand.v, recBody) : '';
+  const sample = `<div class="card lb"><div class="lb-head"><span class="lb-t">Цена заказа<span class="lb-lead">${cal(1)}🏆 ${SAMPLE_NAME}</span></span><span class="lb-val">+34</span></div>
+    <div class="lb-row top"><span class="lb-n">1</span><span class="lb-who">${SAMPLE_NAME}<span class="lb-sub">${cal(2)}24 заказа</span></span><span class="lb-val">${cal(3)}+34</span></div>
+    <div class="lb-row thin"><span class="lb-n">—</span><span class="lb-who">Игрок Б<span class="lb-sub">${cal(4)}мало данных для места</span></span><span class="lb-val">+51</span></div></div>`;
+  const about = (title, text) => [null, `<span><b>${title}</b> — <span>${text}</span></span>`];
+  return legendBox(sample, [
+    [1, 'кто лидирует. Нажмите на заголовок — откроются места и показатели всех игроков.'],
+    [2, 'на чём основан показатель: сколько партий, раздач или заказов в него вошло.'],
+    [3, 'сам показатель. Нажмите на строку — откроются партии или раздачи, из которых он сложился.'],
+    [4, 'данных слишком мало, поэтому игрок показан внизу и места не получает.'],
+    about('Рейтинг Эло', 'все начинают с 1000. После партии победители получают столько очков, сколько теряют проигравшие: до 32, и тем больше, чем сильнее были соперники по сравнению с парой игрока. Место — от 10 партий. Подробно с примером — в карточке рейтинга, «Как считается».'),
+    about('Форма', 'процент побед в последних 20 партиях игрока, рядом для сравнения процент за всё время. Место — от 10 партий.'),
+    about('Цена заказа', 'берём раздачи, где заказывал игрок, и вычитаем из очков его пары очки соперников: 100 против 62 — это +38, батон 0 против 162 — это −162. Показано среднее, штрафы −100 учтены. Место — от 10 заказов. Почему бывает минус — в карточке, «Как считается».'),
+    about('Агрессивность', 'среднее число заказов игрока на 10 раздач, вместе с вынужденными, когда все спасовали дважды. Если бы все заказывали поровну, у каждого было бы 2.50. Место — от 50 раздач.'),
+    about('Подсида', 'сколько очков записывает себе пара игрока в среднем за раздачу, где заказали соперники. Очки батона соперников и штраф −100 за свою лыжу учтены, заказы партнёра не считаются. Место — от 30 таких раздач.'),
+    about('Нервы на финише', 'процент удачных заказов игрока в раздачах, перед которыми хотя бы одна пара набрала 80% цели: 808 очков при игре до 1010. Рядом — процент в остальных раздачах. Место — от 5 таких заказов.'),
+    about('Камбеки', 'на сколько очков пара игрока отставала в партии, которую потом выиграла. Показан самый большой случай.'),
+    about('Упущенные победы', 'на сколько очков пара игрока вела в партии, которую потом проиграла. Чем выше место, тем обиднее.'),
+    about('Зал рекордов', 'в большой раздаче считаются очки пары за один раунд, в разгромной и плотной победе разница в итоговом счёте, в длинной и короткой партии число раздач.')
+  ]) + cards + recCard;
+}
+function monthsHtml(x) {
+  const loc = dateLoc();
+  const rows = Object.keys(x.months).sort().reverse().slice(0, 12).map(k => {
+    const m = x.months[k];
+    const [y, mo] = k.split('-').map(Number);
+    const name = new Date(y, mo - 1, 1).toLocaleDateString(loc, { month: 'long', year: 'numeric' });
+    return `<div class="kind-row"><span>${name}</span><b>${m.ok}/${m.n}</b><span class="kind-ok">${pct(m.ok, m.n)}%</span></div>`;
+  }).join('');
+  return `<div class="sec"><div class="sec-title">Победы по месяцам</div><div class="card"><div class="kinds">${rows}</div></div></div>`;
+}
+function opponentsHtml(pid, x) {
+  const { all, list, good, best, worst } = oppSummary(x);
+  const rows = all.map(o => {
+    const tag = !o.enough ? 'мало партий' : o.id === best ? '<span class="lz-m">самый удобный</span>' : o.id === worst ? '<span class="lz-g">самый неудобный</span>' : '';
+    return `<button class="kind-row${o.enough ? '' : ' thin'}" data-action="flt" data-f="against/${pid}/${o.id}" data-from="p"><span>${esc(playerName(o.id))}${tag ? `<small class="lb-sub">${tag}</small>` : ''}</span><b>${o.ok}/${o.n}</b><span class="kind-ok">${pct(o.ok, o.n)}%</span><span class="go">›</span></button>`;
+  }).join('');
+  return `<div class="sec"><div class="sec-title">Против соперников</div><div class="card">
+    ${list.length ? `<div class="rd-row"><span class="rd-k">Чаще выигрывает, чем проигрывает</span><span class="rd-v">${good} из ${list.length}</span></div>` : ''}
+    <div class="kinds">${rows}</div>
+    <div class="pc-sub">победы из всех партий против этого соперника. Самый удобный — с самым высоким процентом побед выше 50%, самый неудобный — с самым низким ниже 50%. Меньше 3 партий — мало, чтобы судить.</div>
+  </div></div>`;
+}
+
 function emptyPlayerStats() {
   return {
     games: 0, wins: 0, seq: [], hands: 0, deals: 0,
     calls: 0, callWins: 0, batons: 0, lyzhas: 0, lyzhasMade: 0,
-    suits: { s: 0, c: 0, h: 0, d: 0 },
+    suits: { s: { n: 0, ok: 0 }, c: { n: 0, ok: 0 }, h: { n: 0, ok: 0 }, d: { n: 0, ok: 0 } },
     circle: { first: { n: 0, ok: 0 }, second: { n: 0, ok: 0 }, left: { n: 0, ok: 0 } },
     duty: { own: { n: 0, ok: 0 }, foreign: { n: 0, ok: 0 } },
-    decl: { terz: 0, fifty: 0, deberc: 0, bella: 0 }, declPts: 0, declHands: 0,
+    decl: { terz: 0, fifty: 0, deberc: 0, bella: 0 }, declPts: 0, declHands: 0, declGot: 0,
     partners: {}
   };
 }
@@ -1832,7 +2228,8 @@ function computeStats() {
         ps.calls++;
         if (!callFailed(row)) ps.callWins++;
         if (row.baton !== null) ps.batons++;
-        ps.suits[r.trumpSuit]++;
+        ps.suits[r.trumpSuit].n++;
+        if (!callFailed(row)) ps.suits[r.trumpSuit].ok++;
         const circle = callCircle(r);
         if (circle) {
           ps.circle[circle].n++;
@@ -1864,6 +2261,7 @@ function computeStats() {
         pp.decl.deberc += d.deberc;
         if (d.bella) pp.decl.bella++;
         pp.declPts += declPoints(d);
+        if (declCounted(row, t)) pp.declGot += declPoints(d);
       }));
     });
   }
@@ -1900,7 +2298,7 @@ function legendBox(sample, notes) {
     ${notes.map(([n, t]) => `<div class="lg-note">${n === null ? '' : cal(n)}<span>${t}</span></div>`).join('')}
   </details>`;
 }
-const per10 = (n, hands) => (hands ? (n / hands * 10).toFixed(1) : '0.0');
+const perHand = (pts, hands) => (hands ? (pts / hands).toFixed(1) : '—');
 function plural(n, one, few, many) {
   const a = Math.abs(n) % 100;
   if (a > 10 && a < 20) return many;
@@ -1923,12 +2321,25 @@ const EVENING_TTL = 16 * 3600 * 1000;
 let pairsScope = (() => { try { return localStorage.getItem('deberc.pairsScope') === 'here' ? 'here' : 'all'; } catch { return 'all'; } })();
 let pairsSort = 'wins';
 let pairsDir = -1;
+let declSort = 'pts';
+let declDir = -1;
 const pairWrap = key => key.split('|').map(id => esc(playerName(id)).replace(/ /g, '&nbsp;')).join(' + ');
 const wrMini = (p, cl = '') => `<div class="wr2">${cl}<span>${p}%</span><div class="wr2-bar"><i style="width:${p}%"></i></div></div>`;
-function pairsSortTh(key, label) {
-  const on = pairsSort === key;
-  return `<th${on ? ` aria-sort="${pairsDir < 0 ? 'descending' : 'ascending'}"` : ''}><button class="th-sort${on ? ' on' : ''}" data-action="pairsSortBy" data-k="${key}">${label}${on ? (pairsDir < 0 ? ' ▼' : ' ▲') : ''}</button></th>`;
+function sortTh(action, key, label, sort, dir, title) {
+  const on = sort === key;
+  return `<th${title ? ` title="${title}"` : ''}${on ? ` aria-sort="${dir < 0 ? 'descending' : 'ascending'}"` : ''}><button class="th-sort${on ? ' on' : ''}" data-action="${action}" data-k="${key}">${label}${on ? (dir < 0 ? ' ▼' : ' ▲') : ''}</button></th>`;
 }
+const pairsSortTh = (key, label) => sortTh('pairsSortBy', key, label, pairsSort, pairsDir);
+const declSortTh = (key, label, title) => sortTh('declSortBy', key, label, declSort, declDir, title);
+const DECL_SORT = {
+  terz: s => s.decl.terz,
+  fifty: s => s.decl.fifty,
+  deberc: s => s.decl.deberc,
+  bella: s => s.decl.bella,
+  pts: s => s.declPts,
+  got: s => s.declGot,
+  avg: s => s.declHands ? s.declGot / s.declHands : -1
+};
 let pairsView = 'list';
 let evAlt = 0;
 let evRand = null;
@@ -2151,7 +2562,7 @@ function pairsTabHtml(PAIR) {
 
 function renderStats() {
   const { P, PAIR, MU, detailedHands, phasedHands, totalHands } = computeStats();
-  const TABS = [['players', 'Игроки'], ['calls', 'Заказы'], ['decl', 'Комбинации'], ['pairs', 'Пары'], ['vs', 'Встречи']];
+  const TABS = [['players', 'Игроки'], ['calls', 'Заказы'], ['decl', 'Комбинации'], ['pairs', 'Пары'], ['vs', 'Встречи'], ['lead', 'Лидеры']];
   const tabs = `<div class="tabs">${TABS.map(([k, label]) =>
     `<button class="tab ${statsTab === k ? 'sel' : ''}" data-action="statsTab" data-tab="${k}">${label}</button>`).join('')}</div>`;
   const byWinrate = Object.entries(P).sort((a, b) => pct(b[1].wins, b[1].games) - pct(a[1].wins, a[1].games) || b[1].games - a[1].games);
@@ -2209,12 +2620,15 @@ function renderStats() {
     body = callsLegend + gap(phasedHands, totalHands, 'как достался заказ') + (rows || '<div class="empty">Заказов пока нет</div>');
   } else if (statsTab === 'decl') {
     const list = Object.entries(P).sort((a, b) => b[1].declPts - a[1].declPts);
-    const rows = list.map(([pid, s]) => {
+    const val = DECL_SORT[declSort] || DECL_SORT.pts;
+    // list остаётся по объявленным очкам — по нему строится диаграмма ниже
+    const sorted = list.slice().sort((a, b) => declDir * (val(a[1]) - val(b[1])) || b[1].declPts - a[1].declPts || playerName(a[0]).localeCompare(playerName(b[0])));
+    const rows = sorted.map(([pid, s]) => {
       const nDecl = s.decl.terz + s.decl.fifty + s.decl.deberc + s.decl.bella;
       return `<tr${nDecl ? ` data-action="flt" data-f="decl/${pid}/any" data-from="s"` : ''}>
       <td class="pname">${esc(playerName(pid))}${nDecl ? '<span class="go">›</span>' : ''}</td>
       <td>${s.decl.terz || '—'}</td><td>${s.decl.fifty || '—'}</td><td>${s.decl.deberc || '—'}</td><td>${s.decl.bella || '—'}</td>
-      <td>${s.declPts}</td><td>${per10(nDecl, s.declHands)}</td>
+      <td>${s.declPts}</td><td>${s.declGot}</td><td>${perHand(s.declGot, s.declHands)}</td>
     </tr>`;
     }).join('');
     const maxPts = Math.max(...list.map(([, s]) => s.declPts), 1);
@@ -2229,21 +2643,25 @@ function renderStats() {
       <div class="dbar-val">${s.declPts}</div>
     </div>`).join('');
     const sample = `<div class="stat-scroll"><table class="stat-table compact">
-      <thead><tr><th>Игрок</th><th>Терц</th><th>50</th><th>Деб</th><th>Белла</th><th>Объявл.</th><th>На 10</th></tr></thead>
+      <thead><tr><th>Игрок</th><th>Терц</th><th>50</th><th>Деб</th><th>Белла</th><th>Объявл. ▼</th><th>Зачтено</th><th>За раздачу</th></tr></thead>
       <tbody><tr><td class="pname">${SAMPLE_NAME}</td><td>${cal(1)}8</td><td>2</td><td>1</td><td>3</td>
-        <td>${cal(2)}420</td><td>${cal(3)}2.9</td></tr></tbody></table></div>`;
+        <td>${cal(2)}420</td><td>${cal(3)}360</td><td>${cal(4)}7.5</td></tr></tbody></table></div>`;
     body = legendBox(sample, [
       [1, 'сколько раз игрок объявлял каждую комбинацию: восемь терцев, два полтинника, один деберц и три беллы.'],
       [2, 'сумма в очках: 8 × 20 + 2 × 50 + 1 × 100 + 3 × 20 = 420. Это объявлено, а не получено: в раздаче с батоном эти очки уходят соперникам, а без взяток не считаются вовсе.'],
-      [3, 'объявлений на 10 раздач: 14 объявлений за 48 раздач. Так можно сравнивать игроков, сыгравших разное число партий.'],
+      [3, 'сколько из объявленных очков пошло в счёт пары: 360 из 420. Не зачтены комбинации в раздачах, где пара ушла в батон или осталась без взяток.'],
+      [4, 'сколько зачтённых очков за комбинации приходится в среднем на одну раздачу: 360 очков за 48 раздач — 7.5. Считаются все раздачи игрока, и те, где комбинаций не было. Так можно сравнивать игроков, сыгравших разное число партий.'],
+      [null, 'нажмите на заголовок любого столбца с числами — таблица отсортируется по нему (▼ — от большего к меньшему), повторное нажатие меняет порядок на обратный.'],
       [null, 'нажмите на строку игрока — откроются раздачи, где он объявлял комбинации.']
     ]) + gap(detailedHands, totalHands, 'кто объявил комбинацию')
       + `<div class="stat-scroll"><table class="stat-table compact">
-        <thead><tr><th>Игрок</th><th>Терц</th><th>50</th><th>Деб</th><th>Белла</th><th title="Сколько очков объявлено. В раздаче с батоном они уходят соперникам">Объявл.</th><th title="Объявлений на 10 раздач">На 10</th></tr></thead>
+        <thead><tr><th>Игрок</th>${declSortTh('terz', 'Терц')}${declSortTh('fifty', '50')}${declSortTh('deberc', 'Деб')}${declSortTh('bella', 'Белла')}${declSortTh('pts', 'Объявл.', 'Сколько очков объявлено. В раздаче с батоном они уходят соперникам')}${declSortTh('got', 'Зачтено', 'Сколько из объявленных очков пошло в счёт пары')}${declSortTh('avg', 'За раздачу', 'Сколько очков за комбинации в среднем зачтено за одну раздачу')}</tr></thead>
         <tbody>${rows}</tbody></table></div>
       ${bars ? `<div class="sec"><div class="sec-title">Объявлено комбинациями</div><div class="legend-kinds">
         <span><i class="k-first"></i>терц</span><span><i class="k-own"></i>полтинник</span><span><i class="k-foreign"></i>деберц</span><span><i class="k-left"></i>белла</span>
       </div>${bars}</div>` : ''}`;
+  } else if (statsTab === 'lead') {
+    body = leadersTabHtml();
   } else if (statsTab === 'pairs') {
     const listSample = `<table class="stat-table pairs-t">
       <thead><tr><th>Пара</th><th>Игры</th><th>Победы ▼</th><th>%</th><th>Лыжи</th></tr></thead>
@@ -2300,14 +2718,15 @@ function renderPlayer(pid) {
   const s = P[pid];
   if (!s) return header(esc(p.name), 'stats') + '<div class="content"><div class="empty">Завершённых партий с этим игроком нет</div></div>';
   const st = streaks(s.seq);
+  const lead = computeLeaders().L[pid];
   const row = (k, v) => `<div class="rd-row"><span class="rd-k">${k}</span><span class="rd-v">${v}</span></div>`;
   const rowL = (k, v, f, mode) => `<button class="rd-row" data-action="flt" data-f="${f}" data-from="p"${mode ? ` data-mode="${mode}"` : ''}><span class="rd-k">${k}</span><span class="rd-v">${v}</span><span class="go">›</span></button>`;
-  const maxSuit = Math.max(...Object.values(s.suits), 1);
   const suitBars = Object.keys(SUITS).map(x => {
+    const { n, ok } = s.suits[x];
     const inner = `<span class="${SUIT_CLS[x]}">${SUITS[x]}</span>
-    <div class="sb-track"><i style="width:${s.suits[x] / maxSuit * 100}%"></i></div>
-    <b>${s.suits[x]}</b>`;
-    return s.suits[x]
+    <div class="sb-track${n ? ' has' : ''}"><i style="width:${pct(ok, n)}%"></i></div>
+    <b>${n ? ok + '/' + n : 0}</b><span class="kind-ok">${n ? pct(ok, n) + '%' : '—'}</span>`;
+    return n
       ? `<button class="suit-bar" data-action="flt" data-f="suit/${pid}/${x}" data-from="p">${inner}<span class="go">›</span></button>`
       : `<div class="suit-bar">${inner}</div>`;
   }).join('');
@@ -2324,6 +2743,7 @@ function renderPlayer(pid) {
       <div class="form">${form}</div>
       <div class="pc-sub">последние партии, слева старые</div>
     </button>
+    ${bestRunsHtml(pid, st.best)}
     <div class="sec"><div class="sec-title">Заказы</div><div class="card">
       ${s.calls ? rowL('Всего заказов', `${s.calls} из ${s.hands} раздач`, `calls/${pid}`) : row('Всего заказов', `0 из ${s.hands} раздач`)}
       ${s.calls ? rowL('Успешных', frac(s.callWins, s.calls), `calls/${pid}`, 'ok') : row('Успешных', '—')}
@@ -2333,17 +2753,20 @@ function renderPlayer(pid) {
       ${s.deals ? rowL('Раздавал', s.deals, `deals/${pid}`) : row('Раздавал', 0)}
       <div class="kinds" style="margin-top:10px">${kindRows}</div>
     </div></div>
-    <div class="sec"><div class="sec-title">Козырь при заказе</div><div class="card">${suitBars}</div></div>
+    <div class="sec"><div class="sec-title">Козырь при заказе</div><div class="card">${suitBars}<div class="pc-sub">удачные заказы из всех, полоса — доля удачных</div></div></div>
     <div class="sec"><div class="sec-title">Комбинации</div><div class="card">
       ${declRow('Терц', 'terz')}
       ${declRow('Полтинник', 'fifty')}
       ${declRow('Деберц', 'deberc')}
       ${declRow('Белла', 'bella')}
       ${row('Объявлено очками', s.declPts)}
-      ${row('На 10 раздач', per10(s.decl.terz + s.decl.fifty + s.decl.deberc + s.decl.bella, s.declHands))}
+      ${row('Зачтено очками', s.declGot)}
+      ${row('В среднем за раздачу', perHand(s.declGot, s.declHands))}
       ${s.declHands < s.hands ? `<div class="rd-note" style="margin-top:8px">детализация есть по ${s.declHands} раздачам из ${s.hands}</div>` : ''}
     </div></div>
     ${partners ? `<div class="sec"><div class="sec-title">С партнёрами</div><div class="card"><div class="kinds">${partners}</div></div></div>` : ''}
+    ${opponentsHtml(pid, lead)}
+    ${monthsHtml(lead)}
   </div>`;
 }
 
@@ -2352,6 +2775,8 @@ const FLT_ROUND = {
   batons: (a, g, row) => row.round.trumpTakerId === a[0] && row.baton !== null,
   lyzhas: (a, g, row) => row.lyzha !== null && g.teams[row.lyzha].includes(a[0]),
   lyzhasMade: (a, g, row) => row.lyzha !== null && g.teams[1 - row.lyzha].includes(a[0]),
+  under: (a, g, row) => g.teams[1 - row.takerTeam].includes(a[0]),
+  finish: (a, g, row) => row.round.trumpTakerId === a[0] && isFinishRow(g, row),
   deals: (a, g, row, idx) => dealerForRound(g, idx) === a[0],
   circle: (a, g, row) => row.round.trumpTakerId === a[0] && callCircle(row.round) === a[1],
   duty: (a, g, row, idx) => row.round.trumpTakerId === a[0] && callDuty(g, row.round, idx) === a[1],
@@ -2379,6 +2804,13 @@ const FLT_GAME = {
     const ti = g.teams.findIndex(t => t.slice().sort().join('|') === key);
     return ti < 0 ? null : { win: g.winnerTeam === ti };
   },
+  last: (a, g, games) => (lastGames(a[0], games).includes(g) ? { win: teamOf(g, a[0]) === g.winnerTeam } : null),
+  against: (a, g) => {
+    const ti = teamOf(g, a[0]);
+    return ti >= 0 && g.teams[1 - ti].includes(a[1]) ? { win: g.winnerTeam === ti } : null;
+  },
+  // серия побед, в которую входит партия a[1]
+  streak: (a, g, games) => ((winRuns(a[0], games).find(r => r.some(x => x.id === a[1])) || []).includes(g) ? { win: true } : null),
   mu: (a, g) => {
     const ids = a[0].split('~');
     const ka = ids.slice(0, 2).sort().join('|');
@@ -2392,7 +2824,7 @@ function matchFlt(fid, args, games) {
   if (FLT_GAME[fid]) {
     const list = [];
     for (const g of games) {
-      const m = FLT_GAME[fid](args, g);
+      const m = FLT_GAME[fid](args, g, games);
       if (m) list.push({ g, win: m.win });
     }
     return { type: 'games', list, total: list.length, wins: list.filter(x => x.win).length };
@@ -2413,7 +2845,7 @@ function matchFlt(fid, args, games) {
   }
   return { type: 'rounds', groups, total, ok };
 }
-const CALL_FLTS = ['calls', 'circle', 'duty', 'suit'];
+const CALL_FLTS = ['calls', 'finish', 'circle', 'duty', 'suit'];
 const kindLabel = (kinds, k) => (kinds.find(x => x[0] === k) || ['', k])[1];
 const DECL_TITLES = { terz: 'терц', fifty: 'полтинник', deberc: 'деберц', bella: 'белла', any: 'комбинации' };
 function fltTitle(fid, args) {
@@ -2428,6 +2860,11 @@ function fltTitle(fid, args) {
     case 'suit': return 'козырь ' + (SUITS[args[1]] || '');
     case 'decl': return DECL_TITLES[args[1]] || 'комбинации';
     case 'games': return 'партии';
+    case 'under': return 'заказы соперников';
+    case 'finish': return 'заказы на финише';
+    case 'last': return 'последние 20 партий';
+    case 'against': return 'против ' + playerName(args[1]);
+    case 'streak': return 'серия побед';
     case 'with': return 'вместе с ' + playerName(args[1]);
     case 'pair': return 'партии пары';
     default: return '';
@@ -2476,7 +2913,7 @@ function renderFiltered(specStr) {
       </div>`;
     }).join('') || '<div class="empty">Таких раздач нет</div>';
   } else {
-    if (fid !== 'mu' && m.total) {
+    if (fid !== 'mu' && fid !== 'streak' && m.total) {
       chips = `<div class="chips flt-chips">
         <button class="chip ${fltMode === 'all' ? 'sel' : ''}" data-action="fltMode" data-m="all">Все ${m.total}</button>
         <button class="chip ${fltMode === 'wins' ? 'sel' : ''}" data-action="fltMode" data-m="wins">Победы ${m.wins}</button>
@@ -2847,6 +3284,7 @@ const ACTIONS = {
     render();
   },
   pairsScope: d => { pairsScope = d.s; try { localStorage.setItem('deberc.pairsScope', d.s); } catch {} render(); },
+  declSortBy: d => { if (declSort === d.k) declDir = -declDir; else { declSort = d.k; declDir = -1; } render(); },
   pairsSortBy: d => { if (pairsSort === d.k) pairsDir = -pairsDir; else { pairsSort = d.k; pairsDir = -1; } render(); },
   pairsView: () => { pairsView = pairsView === 'list' ? 'matrix' : 'list'; render(); },
   addPlayerNew: async () => {
@@ -3086,6 +3524,7 @@ const ACTIONS = {
     render();
     ACTIONS.editRound({ rid: last.id, gid: g.id });
   },
+  lbToggle: d => { if (!lbOpen.delete(d.k)) lbOpen.add(d.k); render(); },
   statsTab: d => { statsTab = d.tab; render(); },
   addPlayer: async () => { await addPlayerFlow(); render(); },
   renamePlayer: async d => {
