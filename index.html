@@ -354,6 +354,9 @@ button { font:inherit; color:inherit; background:none; border:none; cursor:point
 .tc-left { font-size:12px; color:var(--muted); margin-top:7px; }
 .rec-row { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:12px 14px; margin:8px 0;
   border-radius:14px; background:var(--surface); border:1px solid var(--border); }
+.rec-row { flex-wrap:wrap; }
+.rec-row .gc-elo { flex:0 0 100%; margin-top:-4px; }
+.gc-elo .dot { width:8px; height:8px; }
 .rec-row:active { background:var(--surface2); }
 .rec-date { font-size:12px; color:var(--muted); flex:0 0 auto; }
 .rec-more { width:100%; min-height:44px; margin-top:2px; border-radius:12px; background:transparent; color:var(--t1); font-size:14px; font-weight:600; }
@@ -533,7 +536,7 @@ button.lb-row:active { background:var(--surface2); }
 <script>
 const APP_VERSION = '1.17.2';
 const UK = {
- "В истории и на странице завершённой партии рядом с парой показан её рейтинг перед партией и изменение после неё, например 1050 +12. В текущей игре показан рейтинг пары сейчас.": "В історії та на сторінці завершеної партії поруч із парою показано її рейтинг перед партією і зміну після неї, наприклад 1050 +12. У поточній грі показано рейтинг пари зараз.",
+ "В истории, на главном экране и на странице завершённой партии рядом с парой показан её рейтинг перед партией и изменение после неё, например 1050 +12. В текущей игре показан рейтинг пары сейчас.": "В історії, на головному екрані та на сторінці завершеної партії поруч із парою показано її рейтинг перед партією і зміну після неї, наприклад 1050 +12. У поточній грі показано рейтинг пари зараз.",
  "Эло": "Ело",
  "Берутся все раздачи, где козырь заказал игрок. В каждой из очков его пары вычитаются очки соперников, потом считается среднее.": "Беруться всі роздачі, де козир замовив гравець. У кожній від очок його пари віднімаються очки суперників, потім рахується середнє.",
  "Удачный заказ: 100 против 62 — это +38. Если соперники получили лыжу, 162 против −100 — это +262.": "Вдале замовлення: 100 проти 62 — це +38. Якщо суперники отримали лижу, 162 проти −100 — це +262.",
@@ -1706,12 +1709,14 @@ function recentHtml() {
   const all = finishedGames().slice().sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1));
   const games = all.slice(0, 3);
   if (!games.length) return '';
+  const elo = eloHistory();
   const rows = games.map(g => {
     const t = gameTotals(g);
     return `<button class="rec-row" data-action="nav" data-to="game-view/${g.id}">
       <span class="rec-date">${fmtDT(g.finishedAt)}</span>
       <span class="rec-teams"><span class="tr">🏆</span> ${esc(teamNames(g, g.winnerTeam))}</span>
       <span class="rec-score"><span style="color:var(--t0)">${t[0]}</span> : <span style="color:var(--t1)">${t[1]}</span></span>
+      <span class="gc-elo"><span><span class="dot d0"></span>${eloHtml(g, 0, elo)}</span><span>${eloHtml(g, 1, elo)}<span class="dot d1" style="margin:0 0 0 6px"></span></span></span>
     </button>`;
   }).join('');
   const hidden = all.length - games.length;
@@ -1723,9 +1728,11 @@ function renderHome() {
   let cont = '';
   if (g) {
     const t = gameTotals(g);
+    const elo = eloHistory();
     cont = `<button class="cont-card" data-action="nav" data-to="game">
       <div class="cc-label">Продолжить игру · до ${g.target}</div>
       <div class="cc-score"><span><span class="dot d0"></span>${esc(teamNames(g, 0))}</span><b>${t[0]} : ${t[1]}</b><span>${esc(teamNames(g, 1))}<span class="dot d1" style="margin:0 0 0 6px"></span></span></div>
+      <div class="gc-elo">${eloHtml(g, 0, elo)}${eloHtml(g, 1, elo)}</div>
     </button>`;
   }
   return `<div class="hdr center"><div class="brandbox">
@@ -2101,7 +2108,7 @@ const ELO_HOW = [
   'Пример: пара 1100 и 1000 — сила 1050, пара 950 и 950 — сила 950. Шанс первой 64%. Если победит она, её игроки получат по 12 очков, а если вторая — её игроки получат по 20. При равных силах было бы по 16.',
   'Счёт партии не влияет, важна только победа. Рейтинг считается заново по всем завершённым партиям, поэтому правка старой партии его тоже изменит.',
   'Место даётся от 10 партий. Если двое почти всегда играют вместе, рейтинг плохо различает, кто из них сильнее.',
-  'В истории и на странице завершённой партии рядом с парой показан её рейтинг перед партией и изменение после неё, например 1050 +12. В текущей игре показан рейтинг пары сейчас.'
+  'В истории, на главном экране и на странице завершённой партии рядом с парой показан её рейтинг перед партией и изменение после неё, например 1050 +12. В текущей игре показан рейтинг пары сейчас.'
 ];
 const PRICE_HOW = [
   'Берутся все раздачи, где козырь заказал игрок. В каждой из очков его пары вычитаются очки соперников, потом считается среднее.',
