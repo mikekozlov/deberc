@@ -534,8 +534,25 @@ button.lb-row:active { background:var(--surface2); }
 <div id="modal-root"></div>
 <div id="toast"></div>
 <script>
-const APP_VERSION = '1.17.2';
+const APP_VERSION = '1.18.0';
 const UK = {
+ "Ссылка на график Эло": "Посилання на графік Ело",
+ "Ссылка на график": "Посилання на графік",
+ "Нужна парольная фраза журнала — введите её выше.": "Потрібна парольна фраза журналу — введіть її вище.",
+ "По ссылке без парольной фразы видно только, как менялся рейтинг, и пьедестал 2026 года. С графиком передаются имена игроков, составы пар, даты и победители партий. Раздачи, счёт и сам журнал по ней недоступны, изменить ничего нельзя. Отозванная ссылка перестаёт работать у всех сразу.": "За посиланням без парольної фрази видно лише, як змінювався рейтинг, і п'єдестал 2026 року. З графіком передаються імена гравців, склади пар, дати й переможці партій. Роздачі, рахунок і сам журнал за ним недоступні, змінити нічого не можна. Відкликане посилання перестає працювати в усіх одразу.",
+ "График по этой ссылке больше не откроется ни у кого. Потом можно создать новую, с другим кодом.": "Графік за цим посиланням більше ні в кого не відкриється. Потім можна створити нове, з іншим кодом.",
+ "Не удалось скопировать — выделите ссылку вручную": "Не вдалося скопіювати — виділіть посилання вручну",
+ "Не удалось создать ссылку": "Не вдалося створити посилання",
+ "Не удалось отозвать ссылку": "Не вдалося відкликати посилання",
+ "Проверяем ссылку…": "Перевіряємо посилання…",
+ "Создать ссылку": "Створити посилання",
+ "Отозвать ссылку": "Відкликати посилання",
+ "Ссылка отозвана": "Посилання відкликано",
+ "Ссылка скопирована": "Посилання скопійовано",
+ "Открыть график": "Відкрити графік",
+ "Скопировать": "Скопіювати",
+ "Повторить": "Повторити",
+ "Отозвать": "Відкликати",
  "В истории, на главном экране и на странице завершённой партии рядом с парой показан её рейтинг перед партией и изменение после неё, например 1050 +12. В текущей игре показан рейтинг пары сейчас.": "В історії, на головному екрані та на сторінці завершеної партії поруч із парою показано її рейтинг перед партією і зміну після неї, наприклад 1050 +12. У поточній грі показано рейтинг пари зараз.",
  "Эло": "Ело",
  "Берутся все раздачи, где козырь заказал игрок. В каждой из очков его пары вычитаются очки соперников, потом считается среднее.": "Беруться всі роздачі, де козир замовив гравець. У кожній від очок його пари віднімаються очки суперників, потім рахується середнє.",
@@ -1229,6 +1246,47 @@ async function pushCloud() {
     syncState.busy = false;
     if (route() === 'settings' || route() === 'home') render();
   }
+}
+
+/* ссылка на график Эло: код хранит сервер, здесь только копия для показа */
+const SHARE_URL = '/api/share/deberc';
+const share = { state: 'idle', code: null, error: null };
+const shareLink = () => new URL('./champion-2026/#' + share.code, location.href).href;
+async function shareCall(method) {
+  if (share.state === 'busy') return false;
+  share.state = 'busy';
+  share.error = null;
+  try {
+    const res = await fetch(SHARE_URL, { method, cache: 'no-store', headers: await keyHeaders() });
+    if (res.status === 401) throw new Error(BAD_KEY);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    share.code = (await res.json()).code || null;
+    return true;
+  } catch (e) {
+    share.error = String(e.message || e);
+    return false;
+  } finally {
+    share.state = 'done';
+    if (route() === 'settings') render();
+  }
+}
+function shareSecHtml() {
+  let body;
+  if (!getSyncKey()) body = '<div class="srow"><span class="sl">Нужна парольная фраза журнала — введите её выше.</span></div>';
+  else {
+    if (share.state === 'idle') setTimeout(() => { if (share.state === 'idle') shareCall('GET'); }, 0);
+    const row = 'style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"';
+    if (share.error) body = `<div class="srow"><span class="sl" style="color:var(--danger)">Ошибка: ${esc(share.error)}</span></div><div ${row}><button class="btn ghost" data-action="shareRetry">Повторить</button></div>`;
+    else if (share.state !== 'done') body = '<div class="srow"><span class="sl">Проверяем ссылку…</span></div>';
+    else if (!share.code) body = `<div ${row}><button class="btn primary" data-action="shareMake">Создать ссылку</button></div>`;
+    else body = `<input class="tinput" style="width:100%;text-align:left;font-size:14px" readonly value="${esc(shareLink())}" aria-label="Ссылка на график">
+      <div ${row}><button class="btn primary" data-action="shareCopy">Скопировать</button>
+      <a class="btn ghost file-btn" style="color:inherit;text-decoration:none" href="${esc(shareLink())}" target="_blank" rel="noopener">Открыть график</a>
+      <button class="btn ghost" style="color:var(--danger)" data-action="shareDrop">Отозвать</button></div>`;
+  }
+  return `<div class="sec"><div class="sec-title">Ссылка на график Эло</div>${body}
+    <div class="notice" style="margin-top:12px">По ссылке без парольной фразы видно только, как менялся рейтинг, и пьедестал 2026 года. С графиком передаются имена игроков, составы пар, даты и победители партий. Раздачи, счёт и сам журнал по ней недоступны, изменить ничего нельзя. Отозванная ссылка перестаёт работать у всех сразу.</div>
+  </div>`;
 }
 
 function emptyDecl() {
@@ -3003,6 +3061,7 @@ function renderSettings() {
     </div>
     ${langSec}
     ${syncSec}
+    ${shareSecHtml()}
     <div class="sec"><div class="sec-title">Игроки</div>
       ${plist || '<div class="empty">Игроков пока нет</div>'}
       <button class="btn ghost" style="margin-top:10px;color:var(--t1)" data-action="addPlayer">+ Добавить игрока</button>
@@ -3599,10 +3658,22 @@ const ACTIONS = {
     if (!v) { toast('Фраза пустая'); return; }
     try { localStorage.setItem('deberc.key', v); } catch { toast('Не удалось сохранить фразу'); return; }
     syncState.error = null;
+    share.state = 'idle';
+    share.code = share.error = null;
     render();
     const ok = await pullCloud(false, false);
     toast(syncState.error ? syncState.error : ok ? 'Фраза принята, данные обновлены' : 'Фраза принята');
     render();
+  },
+  shareMake: async () => { if (!(await shareCall('POST'))) toast('Не удалось создать ссылку'); },
+  shareRetry: () => shareCall('GET'),
+  shareCopy: async () => {
+    try { await navigator.clipboard.writeText(shareLink()); toast('Ссылка скопирована'); }
+    catch { toast('Не удалось скопировать — выделите ссылку вручную'); }
+  },
+  shareDrop: async () => {
+    const ok = await uiConfirm('Отозвать ссылку', 'График по этой ссылке больше не откроется ни у кого. Потом можно создать новую, с другим кодом.', 'Отозвать', true);
+    if (ok) toast(await shareCall('DELETE') ? 'Ссылка отозвана' : 'Не удалось отозвать ссылку');
   },
   pullForce: async () => {
     const ok = await uiConfirm('Заменить серверными', 'Данные на этом устройстве будут заменены копией с сервера без сравнения дат.', 'Заменить', true);
