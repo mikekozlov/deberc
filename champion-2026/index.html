@@ -37,7 +37,7 @@ h1 { font-size:26px; font-weight:800; }
 #chart { position:relative; }
 #chart svg { display:block; width:100%; height:auto; touch-action:pan-y; }
 #chart text { fill:var(--muted); font-size:13px; }
-#chart .line { fill:none; stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; transition:opacity .15s; }
+#chart .line { fill:none; vector-effect:non-scaling-stroke; stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; transition:opacity .15s; }
 #tip { position:absolute; top:14px; pointer-events:none; background:#0b1016; border:1px solid var(--border); border-radius:10px; padding:8px 11px; font-size:13px; white-space:nowrap; z-index:3; }
 #tip div { display:flex; align-items:center; gap:7px; }
 .key { width:14px; height:4px; border-radius:2px; flex:0 0 auto; }
@@ -85,6 +85,8 @@ h1 { font-size:26px; font-weight:800; }
 .confetti i { position:absolute; top:-16px; width:8px; height:14px; border-radius:2px; animation:fall linear forwards; }
 @keyframes fall { to { transform:translateY(108vh) rotate(720deg); } }
 @media (max-width:860px) { .stage { grid-template-columns:1fr; } main { padding:14px; } #date { font-size:22px; } }
+/* дата и номер партии на своей строке: длина месяца не должна двигать график */
+@media (max-width:620px) { .top { display:block; } #chart { padding:10px 4px 6px; } .when { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-top:8px; white-space:nowrap; } }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } .confetti { display:none; } }
 </style>
 </head>
@@ -94,7 +96,7 @@ h1 { font-size:26px; font-weight:800; }
 <main hidden>
   <div class="top">
     <div><h1 data-i="title"></h1><div class="sub" id="sub"></div></div>
-    <div><div id="date"></div><div class="sub num" id="count"></div></div>
+    <div class="when"><div id="date"></div><div class="sub num" id="count"></div></div>
   </div>
   <div id="mode" hidden>
     <span data-i="modeAsk"></span>
@@ -238,11 +240,23 @@ function ranking(i) {
 /* ---------- график ---------- */
 /* на телефоне своя сетка координат, иначе подписи сжались бы до нечитаемых */
 const narrow = matchMedia('(max-width: 620px)');
-let W, H, M;
-const X = i => M.l + (W - M.l - M.r) * i / S.games.length;
+let W, H, M, lead;
+/* сколько партий помещается по ширине: на телефоне — сыгранные к этому моменту, чтобы справа не пустовало место */
+const span = () => narrow.matches ? Math.max(Math.min(12, S.games.length), t) : S.games.length;
+const scaleX = () => (W - M.l - M.r) / span();
+const X = i => M.l + scaleX() * i;
+const shortName = x => x.name.length > 12 ? x.name.slice(0, 11) + '…' : x.name;
+/* место справа — ровно под самую длинную подпись */
+function labelWidth() {
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = '600 14px ' + getComputedStyle(document.body).fontFamily;
+  return Math.ceil(Math.max(...S.list.map(x => c.measureText(shortName(x) + (narrow.matches ? '' : ' 0000')).width))) + 6;
+}
 let Y;
 function drawChart() {
-  [W, H, M] = narrow.matches ? [400, 420, { l: 42, r: 142, t: 14, b: 34 }] : [860, 520, { l: 48, r: 158, t: 14, b: 34 }];
+  [W, H, M] = narrow.matches ? [400, 420, { l: 38, t: 14, b: 34 }] : [860, 520, { l: 48, t: 14, b: 34 }];
+  lead = narrow.matches ? 20 : 28;
+  M.r = lead + labelWidth();
   const all = S.list.flatMap(x => x.r.slice(x.first - 1));
   const lo = Math.floor((Math.min(...all) - 5) / 50) * 50, hi = Math.ceil((Math.max(...all) + 5) / 50) * 50;
   Y = v => M.t + (H - M.t - M.b) * (hi - v) / (hi - lo);
@@ -250,26 +264,24 @@ function drawChart() {
   let s = '';
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step)
     s += `<line x1="${M.l}" x2="${W - M.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === ELO_START ? '#4a586b' : 'var(--grid)'}"/><text x="${M.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
-  let lastX = -99, m = -1;
+  let m = -1;
   S.games.forEach((g, i) => {
     const d = new Date(g.finishedAt);
     if (d.getMonth() === m) return;
     m = d.getMonth();
-    const x = X(i);
-    s += `<line x1="${x}" x2="${x}" y1="${H - M.b}" y2="${H - M.b + 5}" stroke="#4a586b"/>`;
-    if (x - lastX > 42 && x < W - 40) { s += `<text x="${x + 3}" y="${H - 12}">${d.toLocaleDateString(loc(), { month: 'short' })}</text>`; lastX = x; }
+    s += `<g class="tick" data-i="${i}"><line y1="${H - M.b}" y2="${H - M.b + 5}" stroke="#4a586b"/><text x="3" y="${H - 12}">${d.toLocaleDateString(loc(), { month: 'short' })}</text></g>`;
   });
   const lines = S.list.map(x => {
     const from = x.first - 1;
-    return `<path class="line" data-id="${esc(x.id)}" stroke="${x.color}" d="M${x.r.slice(from).map((v, k) => X(from + k).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L')}"/>`;
+    return `<path class="line" data-id="${esc(x.id)}" stroke="${x.color}" d="M${x.r.slice(from).map((v, k) => (from + k) + ' ' + Y(v).toFixed(1)).join('L')}"/>`;
   }).join('');
   const heads = S.list.map(x => `<circle class="head" r="5.5" fill="${x.color}" stroke="var(--surface)" stroke-width="2"/>`).join('');
-  const labs = S.list.map(x => `<g class="lab"><polyline stroke="${x.color}"/><text>${esc(x.name.length > 12 ? x.name.slice(0, 11) + '…' : x.name)} <tspan class="num"></tspan></text></g>`).join('');
-  $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('chart')}"><defs><clipPath id="clip"><rect id="reveal" x="0" y="0" height="${H}" width="0"/></clipPath></defs>${s}<g clip-path="url(#clip)">${lines}</g>${heads}${labs}<line id="cross" y1="${M.t}" y2="${H - M.b}" stroke="var(--muted)" visibility="hidden"/></svg><div id="tip" hidden></div>`;
+  const labs = S.list.map(x => `<g class="lab"><polyline stroke="${x.color}"/><text>${esc(shortName(x))} <tspan class="num"></tspan></text></g>`).join('');
+  $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('chart')}"><defs><clipPath id="clip"><rect id="reveal" x="0" y="0" height="${H}" width="0"/></clipPath></defs>${s}<g clip-path="url(#clip)"><g id="lines">${lines}</g></g>${heads}${labs}<line id="cross" y1="${M.t}" y2="${H - M.b}" stroke="var(--muted)" visibility="hidden"/></svg><div id="tip" hidden></div>`;
   const svg = $('chart').firstChild;
   svg.addEventListener('pointermove', e => {
     const b = svg.getBoundingClientRect();
-    const i = Math.max(1, Math.min(Math.floor(t), Math.round(((e.clientX - b.left) / b.width * W - M.l) / (W - M.l - M.r) * S.games.length)));
+    const i = Math.max(1, Math.min(Math.floor(t), Math.round(((e.clientX - b.left) / b.width * W - M.l) / (W - M.l - M.r) * span())));
     if (t < 1) return hideTip();
     const tip = $('tip'), x = X(i) / W * b.width;
     $('cross').setAttribute('x1', X(i)); $('cross').setAttribute('x2', X(i)); $('cross').setAttribute('visibility', 'visible');
@@ -302,13 +314,28 @@ function placeLabels(ends) {
   ends.forEach(e => {
     e.x.ly = playing && e.x.ly != null ? e.x.ly + (e.to - e.x.ly) * .15 : e.to;
     const [line, text] = e.lab.children;
-    line.setAttribute('points', `${hx + 7},${e.y} ${hx + 18},${e.x.ly} ${hx + 23},${e.x.ly}`);
-    text.setAttribute('x', hx + 28); text.setAttribute('y', e.x.ly + 5);
-    text.lastChild.textContent = Math.round(e.v);
+    line.setAttribute('points', `${hx + 7},${e.y} ${hx + lead - 10},${e.x.ly} ${hx + lead - 5},${e.x.ly}`);
+    text.setAttribute('x', hx + lead); text.setAttribute('y', e.x.ly + 5);
+    /* на телефоне у линии только имя: рейтинг стоит в списке прямо под графиком */
+    text.lastChild.textContent = narrow.matches ? '' : Math.round(e.v);
+  });
+}
+function placeAxis() {
+  $('lines').setAttribute('transform', `translate(${M.l} 0) scale(${scaleX()} 1)`);
+  let lastX = -99;
+  document.querySelectorAll('#chart .tick').forEach(g => {
+    const x = X(+g.dataset.i), fits = x <= W - M.r;
+    g.setAttribute('transform', `translate(${x} 0)`);
+    g.setAttribute('visibility', fits ? 'visible' : 'hidden');
+    const show = fits && x - lastX > 42;
+    g.lastChild.style.display = show ? '' : 'none';
+    if (show) lastX = x;
   });
 }
 function paint() {
   const n = S.games.length, i = Math.floor(t), f = t - i;
+  if (narrow.matches || paint.i < 0) placeAxis();
+  if (narrow.matches && playing) hideTip();
   $('reveal').setAttribute('width', X(t));
   const heads = document.querySelectorAll('#chart .head'), labs = document.querySelectorAll('#chart .lab'), ends = [];
   S.list.forEach((x, k) => {
